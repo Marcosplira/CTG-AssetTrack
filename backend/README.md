@@ -8,8 +8,9 @@ Aplicação web demonstrativa para cadastro, consulta e rastreabilidade de ferra
 
 - Cadastro de ferramentas e geração de QR Code pelo Django Admin.
 - Pesquisa por código, nome, patrimônio, localização e responsável.
-- Filtros por situação e categoria, com paginação.
+- Filtros por situação e categoria, com paginação, além de filtros rápidos sem recarregar a página atual.
 - Resumo de itens disponíveis, emprestados, em manutenção e baixados.
+- Impressão de etiqueta QR do ativo selecionado em formato compacto de 80 × 50 mm.
 - Registro autenticado de retiradas e devoluções, com histórico recente.
 - Exportação CSV do inventário filtrado, com proteção contra fórmulas de planilha.
 - API JSON protegida por token Bearer para integração com Node.js/TypeScript.

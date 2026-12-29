@@ -7,8 +7,8 @@
     <meta name="theme-color" content="#0b243c">
     <meta name="description" content="Documentação funcional e técnica do protótipo CTG AssetTrack.">
     <title>Documentação | CTG AssetTrack</title>
-    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}?v=4">
-    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
 </head>
 <body>
     <header class="portal-header">
@@ -61,8 +61,9 @@
                     <li>Geração automática e atualização de QR Code quando os dados de identificação mudam.</li>
                     <li>Pesquisa por código, nome, patrimônio, localização e responsável.</li>
                     <li>Filtros por categoria e situação, paginação e exportação CSV protegida contra fórmulas.</li>
-                    <li>Indicadores agregados do inventário e histórico recente de movimentações.</li>
+                    <li>Indicadores agregados do inventário, filtro rápido de situação na página atual e histórico recente de movimentações.</li>
                     <li>Retirada e devolução com validação de situação e atualização transacional.</li>
+                    <li>Impressão de etiqueta QR para o ativo selecionado, em formato compacto de 80 × 50 mm.</li>
                     <li>Endpoint JSON de inventário com autenticação por token Bearer.</li>
                     <li>Assistente local de perguntas frequentes, sem consulta ao inventário ou envio externo.</li>
                 </ul>
@@ -85,11 +86,11 @@
                 <p class="docs-kicker">04 · OPERAÇÃO</p>
                 <h2>Fluxos de operação</h2>
                 <h3>Cadastro e identificação</h3>
-                <p>Usuário autorizado cadastra o ativo no Admin. O sistema cria a imagem QR com código, nome e patrimônio. Alterações nesses dados regeneram a imagem; atualizações de situação não a recriam.</p>
+                <p>Usuário autorizado cadastra o ativo no Admin. O sistema cria a imagem QR com código, nome e patrimônio. No painel, localize o ativo e use <strong>Imprimir etiqueta</strong> para abrir a etiqueta compacta, pronta para impressão em papel adesivo. Alterações nesses dados regeneram o QR; atualizações de situação não o recriam.</p>
                 <h3>Retirada e devolução</h3>
                 <p>O operador autenticado localiza o item, valida sua situação e informa colaborador e setor. A retirada cria a movimentação e atualiza o ativo na mesma transação. A devolução encerra a movimentação em aberto e restaura localização padrão do almoxarifado.</p>
                 <h3>Consulta e exportação</h3>
-                <p>Busca e filtros restringem a lista sem alterar o cadastro. A exportação CSV usa os mesmos filtros ativos e prefixa valores que poderiam ser interpretados como fórmulas por aplicativos de planilha.</p>
+                <p>Busca e filtros do formulário restringem o inventário sem alterar o cadastro. Os botões de filtro rápido ocultam linhas instantaneamente apenas entre os ativos já carregados na página atual; para pesquisar todo o inventário, use os filtros do formulário. A exportação CSV usa os filtros do formulário e prefixa valores que poderiam ser interpretados como fórmulas por aplicativos de planilha.</p>
             </section>
 
             <section id="acessos">

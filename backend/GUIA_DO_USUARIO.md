@@ -14,19 +14,21 @@ Este guia descreve o uso da aplicação demonstrativa. Para informações técni
 2. Entre em **Ferramentas** e selecione **Adicionar ferramenta**.
 3. Preencha código de identificação, nome, categoria, marca/modelo, patrimônio, conservação e localização.
 4. Salve. O sistema gera o QR Code do ativo automaticamente.
-5. Abra o registro para conferir/imprimir o QR Code e fixá-lo na ferramenta conforme o procedimento local.
+5. No painel, pesquise pelo código e selecione **Abrir**. A etiqueta do ativo apresenta o QR Code, o nome, o código de identificação e o patrimônio.
+6. Selecione **Imprimir etiqueta** e, na janela de impressão, confira o tamanho e a escala antes de imprimir em papel adesivo. O formato configurado é compacto (80 × 50 mm); ajuste a impressora conforme o material disponível.
 
 O código de identificação e o número de patrimônio devem ser únicos. Se alterar código, nome ou patrimônio, o QR Code é atualizado para refletir os novos dados.
 
 ## 3. Consultar o inventário
 
 - Use a busca para localizar por código, nome, patrimônio, localização ou responsável.
-- Combine os filtros de **Situação** e **Categoria**.
+- Combine os filtros de **Situação** e **Categoria** para pesquisar todo o inventário.
+- Use os botões de **Filtro rápido** para ocultar linhas instantaneamente na página atual. Eles não substituem a busca completa e não alteram os dados.
 - Use **Limpar** para retornar à lista completa.
 - Se houver mais de 25 resultados, navegue pelas páginas no rodapé da tabela.
 - **Baixar inventário CSV** exporta os resultados correspondentes aos filtros atuais.
 
-O painel mostra o total cadastrado, disponíveis, emprestados, em manutenção e baixados. A tabela inferior apresenta até oito movimentações mais recentes.
+Os cards no topo mostram o total cadastrado, disponíveis, emprestados, em manutenção e baixados. A tabela inferior apresenta até oito movimentações mais recentes.
 
 ## 4. Ler o QR Code e registrar uma retirada
 

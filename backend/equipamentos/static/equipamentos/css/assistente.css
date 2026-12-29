@@ -11,7 +11,7 @@
     background: #1769aa;
     box-shadow: 0 8px 25px rgba(11, 36, 60, .26);
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -35,21 +35,21 @@
 .assistant-heading { display: flex; align-items: center; gap: 10px; padding: 15px 16px; color: #fff; background: #123454; }
 .assistant-avatar { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #123454; background: #f5d543; font-size: 20px; }
 .assistant-heading strong, .assistant-heading span { display: block; }
-.assistant-heading strong { font-size: 13px; }
-.assistant-heading span { margin-top: 3px; color: #d2e2ef; font-size: 10px; }
+.assistant-heading strong { font-size: 14px; }
+.assistant-heading span { margin-top: 3px; color: #d2e2ef; font-size: 12px; }
 .assistant-close { margin-left: auto; border: 0; color: white; background: transparent; font-size: 25px; line-height: 1; cursor: pointer; }
-.assistant-disclaimer { margin: 0; padding: 10px 14px; color: #68798a; background: #f3f7fb; font-size: 10px; line-height: 1.5; }
+.assistant-disclaimer { margin: 0; padding: 10px 14px; color: #68798a; background: #f3f7fb; font-size: 12px; line-height: 1.5; }
 .assistant-messages { display: flex; min-height: 132px; flex: 1 1 auto; flex-direction: column; gap: 9px; overflow-y: auto; padding: 13px; background: #fbfcfd; }
-.assistant-message { max-width: 89%; padding: 10px 12px; border-radius: 12px; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+.assistant-message { max-width: 89%; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
 .assistant-message-bot { align-self: flex-start; border: 1px solid #e2eaf2; border-bottom-left-radius: 4px; color: #31485f; background: #fff; }
 .assistant-message-user { align-self: flex-end; border-bottom-right-radius: 4px; color: #123454; background: #e3eef8; }
 .assistant-suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 13px 12px; background: #fbfcfd; }
-.assistant-suggestions button { padding: 6px 9px; border: 1px solid #cbdceb; border-radius: 999px; color: #1769aa; background: white; font: inherit; font-size: 10px; cursor: pointer; }
+.assistant-suggestions button { padding: 7px 10px; border: 1px solid #cbdceb; border-radius: 999px; color: #1769aa; background: white; font: inherit; font-size: 12px; cursor: pointer; }
 .assistant-suggestions button:hover { background: #eaf2fb; }
 .assistant-form { display: flex; gap: 7px; padding: 11px; border-top: 1px solid #e7ede8; }
-.assistant-form input { min-width: 0; min-height: 38px; flex: 1; padding: 8px 10px; border: 1px solid #ccd9e5; border-radius: 7px; font: inherit; font-size: 12px; }
+.assistant-form input { min-width: 0; min-height: 40px; flex: 1; padding: 8px 10px; border: 1px solid #ccd9e5; border-radius: 7px; font: inherit; font-size: 14px; }
 .assistant-form input:focus { border-color: #1769aa; outline: 3px solid rgba(23,105,170,.14); }
-.assistant-form button { padding: 0 13px; border: 0; border-radius: 7px; color: white; background: #1769aa; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.assistant-form button { padding: 0 13px; border: 0; border-radius: 7px; color: white; background: #1769aa; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .assistant-form button:hover { background: #10588f; }
 
 @media (max-width: 480px) {

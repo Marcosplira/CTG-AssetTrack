@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#123454">
     <title>CTG AssetTrack | Gestão de ativos</title>
-    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=4">
-    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-    <script src="{% static 'equipamentos/js/scanner.js' %}" defer></script>
+    <script src="{% static 'equipamentos/js/scanner.js' %}?v=2" defer></script>
 </head>
 <body>
     <header class="topbar">
@@ -103,7 +103,17 @@
                             <div><dt>Responsável</dt><dd>{{ ferramenta.responsavel|default:"Almoxarifado" }}</dd></div>
                         </dl>
                         {% if ferramenta.qr_code %}
-                            <img class="asset-qr" src="{{ ferramenta.qr_code.url }}" alt="QR Code de {{ ferramenta.codigo_identificacao }}">
+                            <div class="asset-label">
+                                <img class="asset-qr" src="{{ ferramenta.qr_code.url }}" alt="QR Code de {{ ferramenta.codigo_identificacao }}">
+                                <div class="asset-label-copy">
+                                    <strong>CTG AssetTrack</strong>
+                                    <h4>{{ ferramenta.nome }}</h4>
+                                    <p>Código: {{ ferramenta.codigo_identificacao }}</p>
+                                    <p>Patrimônio: {{ ferramenta.numero_patrimonio }}</p>
+                                </div>
+                            </div>
+                            <button class="button button-label" type="button" data-print-label aria-label="Imprimir etiqueta do ativo {{ ferramenta.codigo_identificacao }}">Imprimir etiqueta</button>
+                            <p class="label-hint">Formato compacto de 80 × 50 mm. Confira a escala na janela de impressão.</p>
                         {% endif %}
                         {% if ferramenta.situacao == 'DISPONIVEL' %}
                             <form method="post" class="movement-form">
@@ -162,6 +172,21 @@
                     <button class="button button-primary" type="submit">Filtrar</button>
                     <a class="clear-filters" href="{% url 'scanner' %}">Limpar</a>
                 </form>
+                {% if pagina.paginator.count %}
+                    <div class="quick-filters">
+                        <span class="quick-filter-label">Filtro rápido nesta página</span>
+                        <div class="quick-filter-buttons" data-quick-filters role="group" aria-label="Filtrar ativos desta página por situação">
+                            <button class="quick-filter-button" type="button" data-quick-filter="TODOS" aria-pressed="{% if not situacao_filtro %}true{% else %}false{% endif %}">Todos <span data-filter-count></span></button>
+                            <button class="quick-filter-button" type="button" data-quick-filter="DISPONIVEL" aria-pressed="{% if situacao_filtro == 'DISPONIVEL' %}true{% else %}false{% endif %}">Disponíveis <span data-filter-count></span></button>
+                            <button class="quick-filter-button" type="button" data-quick-filter="EMPRESTADA" aria-pressed="{% if situacao_filtro == 'EMPRESTADA' %}true{% else %}false{% endif %}">Emprestadas <span data-filter-count></span></button>
+                            <button class="quick-filter-button" type="button" data-quick-filter="MANUTENCAO" aria-pressed="{% if situacao_filtro == 'MANUTENCAO' %}true{% else %}false{% endif %}">Em manutenção <span data-filter-count></span></button>
+                            <button class="quick-filter-button" type="button" data-quick-filter="BAIXADA" aria-pressed="{% if situacao_filtro == 'BAIXADA' %}true{% else %}false{% endif %}">Baixadas <span data-filter-count></span></button>
+                        </div>
+                    </div>
+                    <p class="quick-filter-summary" data-quick-filter-summary data-total-results="{{ pagina.paginator.count }}" aria-live="polite">
+                        O filtro rápido atua nos itens desta página; use os filtros acima para pesquisar todo o inventário.
+                    </p>
+                {% endif %}
                 <div class="table-scroll">
                     <table>
                         <thead>
@@ -176,7 +201,7 @@
                         </thead>
                         <tbody>
                             {% for item in ferramentas %}
-                                <tr>
+                                <tr data-asset-row data-situacao="{{ item.situacao }}">
                                     <td><strong>{{ item.nome }}</strong><small>{{ item.codigo_identificacao }}</small></td>
                                     <td>{{ item.numero_patrimonio }}</td>
                                     <td>{{ item.localizacao }}</td>
@@ -187,6 +212,9 @@
                             {% empty %}
                                 <tr><td class="empty-state" colspan="6">Nenhum ativo encontrado. Ajuste os filtros ou cadastre ferramentas na Administração.</td></tr>
                             {% endfor %}
+                            {% if pagina.object_list %}
+                                <tr data-quick-filter-empty hidden><td class="empty-state" colspan="6">Nenhum ativo desta página corresponde à situação selecionada.</td></tr>
+                            {% endif %}
                         </tbody>
                     </table>
                 </div>

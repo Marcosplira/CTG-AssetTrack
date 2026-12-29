@@ -52,6 +52,8 @@ class ScannerViewTests(AssetTrackTestCase):
         self.assertEqual(documentacao.status_code, 200)
         self.assertContains(documentacao, 'Conheça o sistema')
         self.assertContains(documentacao, 'equipamentos/images/ctg-brasil-logo-horizontal.jpg')
+        self.assertContains(documentacao, 'filtro rápido de situação')
+        self.assertContains(documentacao, '80 × 50 mm')
 
     def test_dashboard_search_and_status_filter(self):
         response = self.client.get('/painel/?q=fur&situacao=DISPONIVEL')
@@ -63,6 +65,17 @@ class ScannerViewTests(AssetTrackTestCase):
 
         response = self.client.get('/painel/?situacao=EMPRESTADA')
         self.assertEqual(response.context['pagina'].paginator.count, 0)
+
+    def test_dashboard_quick_filters_and_printable_label_are_available(self):
+        response = self.client.get('/painel/?codigo=FUR-01')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'data-quick-filter="EMPRESTADA"')
+        self.assertContains(response, 'data-quick-filter="MANUTENCAO"')
+        self.assertContains(response, 'data-asset-row data-situacao="DISPONIVEL"')
+        self.assertContains(response, 'Imprimir etiqueta')
+        self.assertContains(response, 'Código: FUR-01')
+        self.assertContains(response, 'Patrimônio: PAT-001')
 
     def test_checkout_and_return_update_inventory_and_history(self):
         retirada = self.client.post('/painel/', {
