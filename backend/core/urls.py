@@ -18,10 +18,17 @@ from django.contrib import admin
 from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
-from equipamentos.views import api_ferramentas, scanner_view
+from equipamentos.views import (
+    api_ferramentas,
+    documentacao_view,
+    inicio_view,
+    scanner_view,
+)
 
 urlpatterns = [
-    path('', scanner_view, name='scanner'),
+    path('', inicio_view, name='inicio'),
+    path('painel/', scanner_view, name='scanner'),
+    path('documentacao/', documentacao_view, name='documentacao'),
     path('api/ferramentas/', api_ferramentas, name='api_ferramentas'),
     path('admin/', admin.site.urls),
 ]

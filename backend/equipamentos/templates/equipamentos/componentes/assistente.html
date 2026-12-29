@@ -1,0 +1,43 @@
+{% load static %}
+<section class="assistant" data-assistant aria-label="Assistente virtual demonstrativo">
+    <button
+        class="assistant-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="assistant-panel"
+        data-assistant-toggle
+    >
+        <span aria-hidden="true">✦</span>
+        Assistente virtual
+    </button>
+    <div class="assistant-panel" id="assistant-panel" data-assistant-panel hidden>
+        <div class="assistant-heading">
+            <div class="assistant-avatar" aria-hidden="true">✦</div>
+            <div>
+                <strong>Assistente AssetTrack</strong>
+                <span>Ajuda rápida · modo demonstrativo</span>
+            </div>
+            <button class="assistant-close" type="button" aria-label="Fechar assistente" data-assistant-close>×</button>
+        </div>
+        <p class="assistant-disclaimer">
+            Respostas locais e predefinidas. Esta demonstração não consulta ferramentas nem envia mensagens a serviços externos.
+        </p>
+        <div class="assistant-messages" role="log" aria-live="polite" aria-relevant="additions" data-assistant-messages>
+            <div class="assistant-message assistant-message-bot">
+                Olá! Posso orientar você sobre o painel, cadastro, QR Code e movimentações.
+            </div>
+        </div>
+        <div class="assistant-suggestions" data-assistant-suggestions>
+            <button type="button">Como consultar o inventário?</button>
+            <button type="button">Como cadastrar uma ferramenta?</button>
+            <button type="button">Como registrar uma devolução?</button>
+            <button type="button">Como funciona o QR Code?</button>
+        </div>
+        <form class="assistant-form" data-assistant-form>
+            <label class="visually-hidden" for="assistant-question">Digite sua dúvida</label>
+            <input id="assistant-question" name="pergunta" type="text" maxlength="240" placeholder="Digite sua dúvida..." autocomplete="off" required>
+            <button type="submit">Enviar</button>
+        </form>
+    </div>
+</section>
+<script src="{% static 'equipamentos/js/assistente.js' %}" defer></script>

@@ -13,6 +13,8 @@ Aplicação web demonstrativa para cadastro, consulta e rastreabilidade de ferra
 - Registro autenticado de retiradas e devoluções, com histórico recente.
 - Exportação CSV do inventário filtrado, com proteção contra fórmulas de planilha.
 - API JSON protegida por token Bearer para integração com Node.js/TypeScript.
+- Página pública de apresentação e documentação navegável do sistema.
+- Assistente demonstrativo de perguntas frequentes, executado localmente sem enviar mensagens ou dados a provedores externos.
 - Configuração por variáveis de ambiente para desenvolvimento, PostgreSQL e deploy.
 
 ## Tecnologias
@@ -40,7 +42,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-Abra `http://127.0.0.1:8000/` e entre com um usuário autorizado. O painel administrativo fica em `http://127.0.0.1:8000/admin/`.
+Abra `http://127.0.0.1:8000/` para ver a página inicial pública. O painel operacional fica em `http://127.0.0.1:8000/painel/` e solicita autenticação; o painel administrativo fica em `http://127.0.0.1:8000/admin/`.
 
 Para abrir a tela de operação a outro usuário, crie-o no Admin e marque-o como **equipe (staff)**. Conceda somente as permissões administrativas necessárias; o acesso à tela de operação exige autenticação.
 
@@ -92,8 +94,8 @@ equipamentos/
   forms.py                    Validação da retirada
   models.py                   Ferramentas e movimentações
   views.py                    Painel, exportação e API
-  templates/equipamentos/     Interface web
-  static/equipamentos/        CSS e JavaScript da interface
+  templates/equipamentos/     Páginas, documentação e componentes
+  static/equipamentos/        CSS e JavaScript da interface e do FAQ
 frontend/                     Cliente TypeScript para a API
 GUIA_DO_USUARIO.md            Operação do sistema
 DEPLOY_PYTHONANYWHERE.md      Roteiro de publicação
@@ -102,12 +104,14 @@ docker-compose.yml            Desenvolvimento com PostgreSQL
 
 ## Dados e segurança
 
-- A tela de operação exige autenticação Django; o acesso inicial e a administração usam `/admin/`.
+- O painel `/painel/` exige autenticação Django e redireciona ao login em `/admin/login/`; a administração das contas fica em `/admin/`.
+- A página inicial e a documentação são públicas; o inventário e o histórico ficam em `/painel/`, protegido por login.
 - A API `GET /api/ferramentas/` exige `Authorization: Bearer <token>`. O token vem de `ASSETTRACK_API_TOKEN`.
 - A resposta da API contém dados de inventário e responsável. Use HTTPS, controle a distribuição do token e confirme autorização antes de integrar ou publicar esses dados.
 - `DJANGO_DEBUG=false`, uma chave secreta exclusiva (mínimo de 50 caracteres), um token da API (mínimo de 32 caracteres) e `DJANGO_ALLOWED_HOSTS` adequado são obrigatórios em produção. As configurações seguras de cookies e redirecionamento HTTPS são ativadas nesse modo.
 - SQLite é prático para desenvolvimento e demonstração. Para uso simultâneo ou produção, prefira banco gerenciado PostgreSQL, backups testados e revisão das permissões e políticas internas.
 - Não há integração com sistemas corporativos, serviço de identidade, monitoramento ou backup automático neste repositório.
+- O assistente é um FAQ local determinístico, não um modelo de IA generativa. Uma integração real requer aprovação do provedor e revisão de privacidade, segurança e tratamento dos dados.
 
 ## Documentação
 

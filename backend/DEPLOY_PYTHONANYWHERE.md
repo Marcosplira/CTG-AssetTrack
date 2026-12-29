@@ -85,7 +85,7 @@ Crie a pasta `media` se necessário e confirme que o usuário da aplicação con
 2. Confira se o host está em `DJANGO_ALLOWED_HOSTS` e a origem HTTPS em `DJANGO_CSRF_TRUSTED_ORIGINS`.
 3. Leia os avisos do comando `check --deploy`; não ignore avisos sem compreender o impacto. Em particular, `security.W005` e `security.W021` tratam de HSTS para subdomínios e preload. Só habilite essas opções depois de confirmar que todos os subdomínios relevantes usam HTTPS e que a política de preload é apropriada ao domínio.
 4. Entre em `/admin/`, crie contas nominais para operadores e conceda apenas as permissões necessárias.
-5. Verifique o painel, uma consulta, o leitor QR (com câmera autorizada), uma retirada e devolução de teste e a API com o token.
+5. Verifique a página inicial `/`, a documentação `/documentacao/`, o painel autenticado `/painel/`, uma consulta, o leitor QR (com câmera autorizada), uma retirada e devolução de teste e a API com o token.
 6. Configure backups fora do diretório temporário, teste a restauração e documente quem pode acessar os dados.
 
 Para testar a API, envie o cabeçalho `Authorization: Bearer SEU_TOKEN_BEARER_LONGO_E_ALEATORIO` para `https://SEU_USUARIO.pythonanywhere.com/api/ferramentas/`. Configure o mesmo segredo no ambiente do cliente Node, sem gravá-lo em `frontend/index.ts`.

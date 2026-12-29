@@ -1,0 +1,158 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#073c27">
+    <meta name="description" content="Documentação funcional e técnica do protótipo CTG AssetTrack.">
+    <title>Documentação | CTG AssetTrack</title>
+    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}">
+</head>
+<body>
+    <header class="portal-header">
+        <a class="portal-brand" href="{% url 'inicio' %}" aria-label="CTG AssetTrack - página inicial">
+            <span class="portal-brand-mark" aria-hidden="true">CTG</span>
+            <span><strong>AssetTrack</strong><small>CONTROLE DE ATIVOS</small></span>
+        </a>
+        <nav class="portal-nav" aria-label="Navegação principal">
+            <a href="{% url 'inicio' %}">Início</a>
+            <a href="{% url 'inicio' %}#recursos">Recursos</a>
+            <a href="{% url 'documentacao' %}" aria-current="page">Documentação</a>
+            <a class="portal-nav-cta" href="/admin/login/?next={% url 'scanner' %}">Acessar sistema</a>
+        </nav>
+    </header>
+
+    <section class="docs-hero">
+        <p class="portal-eyebrow">CTG ASSETTRACK · DOCUMENTAÇÃO DO PROJETO</p>
+        <h1>Conheça o sistema</h1>
+        <p>Visão geral, funcionalidades, dados, operação, segurança e próximos passos deste protótipo demonstrativo.</p>
+        <a class="portal-button portal-button-yellow" href="{% url 'inicio' %}">Voltar ao início</a>
+    </section>
+
+    <main class="docs-layout">
+        <aside class="docs-sidebar">
+            <strong>Nesta documentação</strong>
+            <a href="#visao-geral">1. Visão geral</a>
+            <a href="#funcionalidades">2. Funcionalidades</a>
+            <a href="#dados">3. Dados cadastrados</a>
+            <a href="#fluxos">4. Fluxos de operação</a>
+            <a href="#acessos">5. Contas e permissões</a>
+            <a href="#arquitetura">6. Arquitetura</a>
+            <a href="#integracao">7. API e integração</a>
+            <a href="#publicacao">8. Publicação</a>
+            <a href="#assistente">9. Assistente demonstrativo</a>
+            <a href="#limites">10. Limites e evolução</a>
+        </aside>
+        <article class="docs-content">
+            <section id="visao-geral">
+                <p class="docs-kicker">01 · PROPÓSITO</p>
+                <h2>Visão geral do sistema</h2>
+                <p>O CTG AssetTrack é um protótipo de gestão de ferramentas e ativos. A proposta é demonstrar como organizar consultas de inventário, identificação por QR Code e registro de retiradas e devoluções numa interface web.</p>
+                <div class="docs-note"><strong>Contexto importante:</strong> este repositório é um projeto independente para demonstração e aprendizado. Não é oficial, não foi homologado nem integrado à infraestrutura da CTG Brasil. Obtenha autorização antes de usar marca, informações reais ou serviços corporativos.</div>
+            </section>
+
+            <section id="funcionalidades">
+                <p class="docs-kicker">02 · RECURSOS</p>
+                <h2>Funcionalidades disponíveis</h2>
+                <ul>
+                    <li>Cadastro e edição de ferramentas pelo Django Admin.</li>
+                    <li>Geração automática e atualização de QR Code quando os dados de identificação mudam.</li>
+                    <li>Pesquisa por código, nome, patrimônio, localização e responsável.</li>
+                    <li>Filtros por categoria e situação, paginação e exportação CSV protegida contra fórmulas.</li>
+                    <li>Indicadores agregados do inventário e histórico recente de movimentações.</li>
+                    <li>Retirada e devolução com validação de situação e atualização transacional.</li>
+                    <li>Endpoint JSON de inventário com autenticação por token Bearer.</li>
+                    <li>Assistente local de perguntas frequentes, sem consulta ao inventário ou envio externo.</li>
+                </ul>
+            </section>
+
+            <section id="dados">
+                <p class="docs-kicker">03 · INFORMAÇÕES</p>
+                <h2>Dados cadastrados</h2>
+                <p>O cadastro do ativo contém código identificador, nome, categoria, marca/modelo, número patrimonial, estado de conservação, localização, responsável, situação e imagem de QR Code.</p>
+                <p>O histórico guarda ferramenta, colaborador, setor de destino, data/hora de retirada, data/hora de devolução e observação. A API retorna campos selecionados do inventário, incluindo responsável e situação. Trate esses dados como operacionais e limite o acesso.</p>
+                <div class="docs-table-wrap"><table><thead><tr><th>Situação</th><th>Significado</th></tr></thead><tbody>
+                    <tr><td>Disponível</td><td>Registrada no almoxarifado e apta para retirada.</td></tr>
+                    <tr><td>Emprestada</td><td>Retirada registrada e devolução ainda em aberto.</td></tr>
+                    <tr><td>Manutenção</td><td>Indisponível para retirada enquanto estiver nesse estado.</td></tr>
+                    <tr><td>Baixada</td><td>Fora de uso no inventário operacional.</td></tr>
+                </tbody></table></div>
+            </section>
+
+            <section id="fluxos">
+                <p class="docs-kicker">04 · OPERAÇÃO</p>
+                <h2>Fluxos de operação</h2>
+                <h3>Cadastro e identificação</h3>
+                <p>Usuário autorizado cadastra o ativo no Admin. O sistema cria a imagem QR com código, nome e patrimônio. Alterações nesses dados regeneram a imagem; atualizações de situação não a recriam.</p>
+                <h3>Retirada e devolução</h3>
+                <p>O operador autenticado localiza o item, valida sua situação e informa colaborador e setor. A retirada cria a movimentação e atualiza o ativo na mesma transação. A devolução encerra a movimentação em aberto e restaura localização padrão do almoxarifado.</p>
+                <h3>Consulta e exportação</h3>
+                <p>Busca e filtros restringem a lista sem alterar o cadastro. A exportação CSV usa os mesmos filtros ativos e prefixa valores que poderiam ser interpretados como fórmulas por aplicativos de planilha.</p>
+            </section>
+
+            <section id="acessos">
+                <p class="docs-kicker">05 · CONTAS E PERMISSÕES</p>
+                <h2>Contas e permissões</h2>
+                <p>A tela operacional exige uma sessão Django autenticada. As contas são criadas no Admin por um administrador autorizado. Conceda permissões administrativas estritamente necessárias e prefira contas nominais.</p>
+                <p>A API usa segredo separado da senha de usuário. O token Bearer deve ser enviado apenas em HTTPS, mantido fora do código e rotacionado caso exista suspeita de exposição. O modo demonstrativo não implementa perfis avançados por setor nem integração corporativa de identidade.</p>
+            </section>
+
+            <section id="arquitetura">
+                <p class="docs-kicker">06 · TECNOLOGIA</p>
+                <h2>Arquitetura da aplicação</h2>
+                <div class="docs-table-wrap"><table><thead><tr><th>Componente</th><th>Responsabilidade</th></tr></thead><tbody>
+                    <tr><td>Python / Django</td><td>Modelos, autenticação, regras de negócio, páginas e API JSON.</td></tr>
+                    <tr><td>HTML / CSS / JavaScript</td><td>Interface responsiva, leitor QR e assistente FAQ local.</td></tr>
+                    <tr><td>TypeScript / Node.js</td><td>Cliente de terminal para consultar o endpoint autenticado.</td></tr>
+                    <tr><td>SQLite</td><td>Banco padrão para desenvolvimento local.</td></tr>
+                    <tr><td>PostgreSQL / Docker Compose</td><td>Opção de execução de desenvolvimento com banco relacional em contêiner.</td></tr>
+                    <tr><td>PythonAnywhere</td><td>Destino de hospedagem documentado; publicação requer configuração manual.</td></tr>
+                </tbody></table></div>
+                <p>O projeto não inclui no momento monitoramento, backup gerenciado, alta disponibilidade, serviço de identidade ou integração com sistemas corporativos.</p>
+            </section>
+
+            <section id="integracao">
+                <p class="docs-kicker">07 · API</p>
+                <h2>API e integração</h2>
+                <p><code>GET /api/ferramentas/</code> responde JSON com a empresa, total e lista de ferramentas. A requisição precisa de <code>Authorization: Bearer &lt;token&gt;</code>. Sem token correto, o serviço responde HTTP 401; sem segredo configurado, responde HTTP 503.</p>
+                <p>O cliente Node lê <code>ASSETTRACK_API_TOKEN</code> e <code>ASSETTRACK_API_URL</code> do ambiente. A resposta contém informações de inventário e responsável: consuma somente em rede autorizada e não registre o token em logs.</p>
+            </section>
+
+            <section id="publicacao">
+                <p class="docs-kicker">08 · HOSPEDAGEM</p>
+                <h2>Publicação e implantação</h2>
+                <p>O repositório contém um roteiro de implantação manual no PythonAnywhere e um Compose para desenvolvimento. Não há publicação automática, endereço de produção ou conta configurada.</p>
+                <p>Antes de publicar, configure segredo forte, token da API, host permitido, HTTPS, banco apropriado, armazenamento de mídia, backup e política de acesso. Leia o comando <code>manage.py check --deploy</code> e resolva seus avisos conforme o domínio concreto.</p>
+                <p><a class="docs-inline-link" href="https://github.com/Marcosplira/CTG-AssetTrack/blob/main/backend/DEPLOY_PYTHONANYWHERE.md">Consultar instruções detalhadas de hospedagem</a></p>
+            </section>
+
+            <section id="assistente">
+                <p class="docs-kicker">09 · APOIO</p>
+                <h2>Assistente virtual demonstrativo</h2>
+                <p>O assistente oferece perguntas frequentes e respostas predefinidas no próprio navegador. Não usa um modelo generativo, não consulta o banco e não envia o texto digitado para um provedor externo. Serve para demonstrar a experiência e validar dúvidas comuns.</p>
+                <p>Uma futura integração com IA real exigiria escolha e aprovação do provedor, gestão de credenciais no servidor, limites de uso, avaliação de respostas, aviso ao usuário e revisão de privacidade antes de enviar qualquer dado. Não envie dados pessoais ou internos pelo protótipo.</p>
+            </section>
+
+            <section id="limites">
+                <p class="docs-kicker">10 · EVOLUÇÃO</p>
+                <h2>Limites e próximos passos</h2>
+                <ul>
+                    <li>Substituir o logotipo provisório pelo arquivo oficial somente após recebê-lo e obter autorização.</li>
+                    <li>Revisar fluxos, nomenclaturas e campos com os responsáveis da operação e de TI.</li>
+                    <li>Planejar perfis por função, trilha de auditoria administrativa e política de retenção.</li>
+                    <li>Definir provedor e arquitetura de IA antes de desenvolver qualquer integração real.</li>
+                    <li>Validar acessibilidade, segurança, backups, monitoramento e carga de uso antes de qualquer uso produtivo.</li>
+                </ul>
+            </section>
+        </article>
+    </main>
+    <footer class="portal-footer docs-footer">
+        <a href="{% url 'inicio' %}">CTG AssetTrack — página inicial</a>
+        <p>Protótipo independente para demonstração. Não oficial ou homologado pela CTG Brasil.</p>
+        <a href="{% url 'scanner' %}">Painel operacional</a>
+    </footer>
+    {% include "equipamentos/componentes/assistente.html" %}
+</body>
+</html>

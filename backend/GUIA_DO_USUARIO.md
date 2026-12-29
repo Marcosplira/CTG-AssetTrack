@@ -4,9 +4,9 @@ Este guia descreve o uso da aplicação demonstrativa. Para informações técni
 
 ## 1. Entrar no sistema
 
-1. Abra o endereço fornecido pelo responsável pela instalação.
-2. Entre com sua conta autorizada do Django Admin. A tela de operação exige autenticação.
-3. Se não tiver uma conta, solicite ao administrador do sistema. Não compartilhe senhas ou tokens.
+1. Abra o endereço fornecido pelo responsável pela instalação. A página inicial e a documentação apresentam o projeto.
+2. Selecione **Acessar sistema** ou abra `/painel/`; você será direcionado ao login.
+3. Entre com sua conta autorizada. Se não tiver uma conta, solicite ao administrador. Não compartilhe senhas ou tokens.
 
 ## 2. Cadastrar uma ferramenta
 
@@ -62,3 +62,9 @@ O CSV pode ser aberto em planilhas. A exportação respeita os filtros de busca,
 - **Retirada em aberto não encontrada:** solicite ao administrador que verifique a situação da ferramenta e o histórico de movimentações.
 - **Leitor indisponível:** verifique a conexão com a biblioteca do leitor ou utilize a busca manual.
 - **Não consigo acessar a tela:** confirme se está autenticado e se sua conta foi autorizada pelo administrador.
+
+## 9. Assistente virtual demonstrativo
+
+O botão **Assistente virtual** na página inicial, documentação e painel abre respostas para dúvidas comuns. Você pode escolher uma sugestão ou digitar uma pergunta.
+
+Este é um exemplo local com respostas predefinidas, não uma IA generativa. As mensagens não consultam o inventário, não são enviadas a serviços externos e desaparecem ao fechar/recarregar a página. Não inclua informações pessoais ou internas na conversa.

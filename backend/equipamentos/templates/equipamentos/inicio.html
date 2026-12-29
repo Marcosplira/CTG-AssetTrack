@@ -1,0 +1,96 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#073c27">
+    <meta name="description" content="Apresentação do CTG AssetTrack, protótipo demonstrativo para controle e rastreabilidade de ferramentas.">
+    <title>CTG AssetTrack | Controle de ativos</title>
+    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}">
+</head>
+<body>
+    <header class="portal-header">
+        <a class="portal-brand" href="{% url 'inicio' %}" aria-label="CTG AssetTrack - página inicial">
+            <span class="portal-brand-mark" aria-hidden="true">CTG</span>
+            <span><strong>AssetTrack</strong><small>CONTROLE DE ATIVOS</small></span>
+        </a>
+        <nav class="portal-nav" aria-label="Navegação principal">
+            <a href="{% url 'inicio' %}" aria-current="page">Início</a>
+            <a href="#recursos">Recursos</a>
+            <a href="{% url 'documentacao' %}">Documentação</a>
+            <a class="portal-nav-cta" href="/admin/login/?next={% url 'scanner' %}">Acessar sistema</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="portal-hero">
+            <div class="portal-hero-content">
+                <p class="portal-eyebrow">PROTÓTIPO DEMONSTRATIVO · GESTÃO DE ALMOXARIFADO</p>
+                <h1>Mais controle.<br>Mais rastreabilidade.</h1>
+                <p class="portal-lead">
+                    Uma experiência simples para acompanhar ferramentas, registrar movimentações
+                    e encontrar ativos com apoio de QR Code.
+                </p>
+                <div class="portal-actions">
+                    <a class="portal-button portal-button-yellow" href="/admin/login/?next={% url 'scanner' %}">Acessar painel</a>
+                    <a class="portal-button portal-button-outline" href="{% url 'documentacao' %}">Conhecer o projeto</a>
+                </div>
+                <p class="brand-disclaimer">Identidade visual provisória. O logotipo oficial poderá ser incluído após o envio e a autorização de uso.</p>
+            </div>
+            <div class="hero-showcase" aria-label="Prévia demonstrativa do sistema">
+                <div class="showcase-bar"><span></span><span></span><span></span><small>PAINEL DE ATIVOS</small></div>
+                <div class="showcase-content">
+                    <div class="showcase-title"><span>Visão geral</span><span class="showcase-live"><i></i> DEMONSTRAÇÃO</span></div>
+                    <div class="showcase-metrics">
+                        <div><small>INVENTÁRIO</small><strong>QR</strong><span>Identificação rápida</span></div>
+                        <div><small>MOVIMENTAÇÃO</small><strong>↔</strong><span>Histórico rastreável</span></div>
+                        <div><small>CONSULTA</small><strong>CSV</strong><span>Relatórios exportáveis</span></div>
+                    </div>
+                    <div class="showcase-row"><span class="showcase-dot"></span><span>Cadastro e consulta de ferramentas</span><b>Ativo</b></div>
+                    <div class="showcase-row"><span class="showcase-dot showcase-dot-gold"></span><span>Retirada e devolução registradas</span><b>Histórico</b></div>
+                    <div class="showcase-row"><span class="showcase-dot showcase-dot-blue"></span><span>Busca, filtros e indicadores</span><b>Painel</b></div>
+                </div>
+                <div class="showcase-caption">Prévia ilustrativa da aplicação — os dados reais exigem autenticação.</div>
+            </div>
+        </section>
+
+        <section class="portal-section" id="recursos">
+            <div class="section-heading">
+                <p class="portal-eyebrow portal-eyebrow-green">PROJETO</p>
+                <h2>Operação clara do cadastro ao retorno</h2>
+                <p>Uma base demonstrativa que reúne as etapas mais frequentes do controle de ferramentas.</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature-card"><span class="feature-icon" aria-hidden="true">⌕</span><h3>Localize em segundos</h3><p>Pesquise por código, ferramenta, patrimônio, localização ou responsável e refine por situação e categoria.</p></article>
+                <article class="feature-card"><span class="feature-icon" aria-hidden="true">▦</span><h3>Identifique por QR Code</h3><p>Leia a etiqueta com a câmera ou digite o código. A busca manual continua disponível como alternativa.</p></article>
+                <article class="feature-card"><span class="feature-icon" aria-hidden="true">↔</span><h3>Registre cada movimento</h3><p>Controle retiradas e devoluções com responsável, setor e histórico de movimentações.</p></article>
+                <article class="feature-card"><span class="feature-icon" aria-hidden="true">▤</span><h3>Acompanhe e exporte</h3><p>Visualize indicadores e baixe os resultados do inventário em arquivo CSV.</p></article>
+            </div>
+        </section>
+
+        <section class="portal-callout">
+            <div>
+                <p class="portal-eyebrow">PRÓXIMO PASSO</p>
+                <h2>Veja o fluxo em funcionamento</h2>
+                <p>Acesse o ambiente autorizado ou consulte a documentação para conhecer a arquitetura e as instruções de uso.</p>
+            </div>
+            <div class="portal-actions">
+                <a class="portal-button portal-button-yellow" href="/admin/login/?next={% url 'scanner' %}">Entrar no painel</a>
+                <a class="portal-button portal-button-outline" href="{% url 'documentacao' %}">Abrir documentação</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="portal-footer">
+        <a class="portal-brand portal-brand-footer" href="{% url 'inicio' %}">
+            <span class="portal-brand-mark" aria-hidden="true">CTG</span>
+            <span><strong>AssetTrack</strong><small>PROJETO DEMONSTRATIVO INDEPENDENTE</small></span>
+        </a>
+        <p>Não é um sistema oficial nem homologado pela CTG Brasil. O uso de marca, dados ou infraestrutura corporativa depende de autorização.</p>
+        <a href="{% url 'documentacao' %}">Documentação</a>
+    </footer>
+    {% include "equipamentos/componentes/assistente.html" %}
+</body>
+</html>

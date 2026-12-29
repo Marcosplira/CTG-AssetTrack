@@ -31,24 +31,36 @@ class AssetTrackTestCase(TestCase):
 
 class ScannerViewTests(AssetTrackTestCase):
     def test_scanner_requires_login(self):
-        response = Client().get('/')
+        response = Client().get('/painel/')
 
         self.assertEqual(response.status_code, 302)
         self.assertIn('/admin/login/', response['Location'])
 
+    def test_public_home_and_documentation_are_available(self):
+        client = Client()
+
+        inicio = client.get('/')
+        documentacao = client.get('/documentacao/')
+
+        self.assertEqual(inicio.status_code, 200)
+        self.assertContains(inicio, 'Controle de ativos')
+        self.assertContains(inicio, 'Assistente virtual demonstrativo')
+        self.assertEqual(documentacao.status_code, 200)
+        self.assertContains(documentacao, 'Conheça o sistema')
+
     def test_dashboard_search_and_status_filter(self):
-        response = self.client.get('/?q=fur&situacao=DISPONIVEL')
+        response = self.client.get('/painel/?q=fur&situacao=DISPONIVEL')
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'FUR-01')
         self.assertEqual(response.context['total_ferramentas'], 1)
         self.assertEqual(response.context['disponiveis'], 1)
 
-        response = self.client.get('/?situacao=EMPRESTADA')
+        response = self.client.get('/painel/?situacao=EMPRESTADA')
         self.assertEqual(response.context['pagina'].paginator.count, 0)
 
     def test_checkout_and_return_update_inventory_and_history(self):
-        retirada = self.client.post('/', {
+        retirada = self.client.post('/painel/', {
             'acao': 'retirar',
             'ferramenta_id': self.ferramenta.pk,
             'colaborador': '  Ana Silva  ',
@@ -63,7 +75,7 @@ class ScannerViewTests(AssetTrackTestCase):
         self.assertEqual(movimentacao.setor_destino, 'Manutenção')
         self.assertIsNone(movimentacao.data_devolucao)
 
-        devolucao = self.client.post('/', {
+        devolucao = self.client.post('/painel/', {
             'acao': 'devolver',
             'ferramenta_id': self.ferramenta.pk,
         })
@@ -76,7 +88,7 @@ class ScannerViewTests(AssetTrackTestCase):
         self.assertIsNotNone(movimentacao.data_devolucao)
 
     def test_invalid_checkout_does_not_create_movement(self):
-        response = self.client.post('/', {
+        response = self.client.post('/painel/', {
             'acao': 'retirar',
             'ferramenta_id': self.ferramenta.pk,
             'colaborador': '   ',
@@ -92,7 +104,7 @@ class ScannerViewTests(AssetTrackTestCase):
         self.ferramenta.nome = '=1+1'
         self.ferramenta.save(update_fields=('nome',))
 
-        response = self.client.get('/?exportar=csv')
+        response = self.client.get('/painel/?exportar=csv')
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'text/csv; charset=utf-8')

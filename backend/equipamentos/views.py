@@ -19,6 +19,14 @@ from .forms import RetiradaForm
 from .models import Ferramenta, Movimentacao
 
 
+def inicio_view(request):
+    return render(request, 'equipamentos/inicio.html')
+
+
+def documentacao_view(request):
+    return render(request, 'equipamentos/documentacao.html')
+
+
 def filtrar_ferramentas(request):
     ferramentas = Ferramenta.objects.all()
     busca = request.GET.get('q', '').strip()

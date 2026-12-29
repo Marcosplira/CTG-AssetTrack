@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#123454">
     <title>CTG AssetTrack | Gestão de ativos</title>
     <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}">
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
     <script src="{% static 'equipamentos/js/scanner.js' %}" defer></script>
 </head>
@@ -17,8 +18,10 @@
             <span><strong>AssetTrack</strong><small>CONTROLE DE ATIVOS</small></span>
         </a>
         <nav class="topbar-actions" aria-label="Navegação principal">
+            <a href="{% url 'inicio' %}">Início</a>
             <a href="#inventario">Inventário</a>
             <a href="#movimentacoes">Movimentações</a>
+            <a href="{% url 'documentacao' %}">Documentação</a>
             <a class="admin-link" href="/admin/">Administração <span aria-hidden="true">↗</span></a>
         </nav>
     </header>
@@ -237,5 +240,6 @@
         </section>
         <footer class="page-footer">CTG AssetTrack · Projeto demonstrativo independente para controle de ativos.</footer>
     </main>
+    {% include "equipamentos/componentes/assistente.html" %}
 </body>
 </html>
