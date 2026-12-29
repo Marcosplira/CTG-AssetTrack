@@ -7,13 +7,13 @@
     <meta name="theme-color" content="#073c27">
     <meta name="description" content="Apresentação do CTG AssetTrack, protótipo demonstrativo para controle e rastreabilidade de ferramentas.">
     <title>CTG AssetTrack | Controle de ativos</title>
-    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}">
-    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=3">
 </head>
 <body>
     <header class="portal-header">
         <a class="portal-brand" href="{% url 'inicio' %}" aria-label="CTG AssetTrack - página inicial">
-            <span class="portal-brand-mark"><img src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}" alt=""></span>
+            <span class="portal-brand-mark"><img src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}" alt="" width="42" height="42"></span>
             <span><strong>AssetTrack</strong><small>CONTROLE DE ATIVOS</small></span>
         </a>
         <nav class="portal-nav" aria-label="Navegação principal">
@@ -85,7 +85,7 @@
 
     <footer class="portal-footer">
         <a class="portal-brand portal-brand-footer" href="{% url 'inicio' %}" aria-label="CTG AssetTrack, início">
-            <img class="portal-footer-logo" src="{% static 'equipamentos/images/ctg-brasil-logo.jpeg' %}" alt="CTG Brasil">
+            <img class="portal-footer-logo" src="{% static 'equipamentos/images/ctg-brasil-logo.jpeg' %}" alt="CTG Brasil" width="112" height="48">
             <span><strong>AssetTrack</strong><small>PROJETO DEMONSTRATIVO INDEPENDENTE</small></span>
         </a>
         <p>Não é um sistema oficial nem homologado pela CTG Brasil. O uso de marca, dados ou infraestrutura corporativa depende de autorização.</p>

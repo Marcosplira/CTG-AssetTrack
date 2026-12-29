@@ -7,13 +7,13 @@
     <meta name="theme-color" content="#073c27">
     <meta name="description" content="Documentação funcional e técnica do protótipo CTG AssetTrack.">
     <title>Documentação | CTG AssetTrack</title>
-    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}">
-    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=3">
 </head>
 <body>
     <header class="portal-header">
         <a class="portal-brand" href="{% url 'inicio' %}" aria-label="CTG AssetTrack - página inicial">
-            <span class="portal-brand-mark"><img src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}" alt=""></span>
+            <span class="portal-brand-mark"><img src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}" alt="" width="42" height="42"></span>
             <span><strong>AssetTrack</strong><small>CONTROLE DE ATIVOS</small></span>
         </a>
         <nav class="portal-nav" aria-label="Navegação principal">
@@ -140,7 +140,7 @@
                 <p class="docs-kicker">10 · EVOLUÇÃO</p>
                 <h2>Limites e próximos passos</h2>
                 <ul>
-                    <li>Substituir o logotipo provisório pelo arquivo oficial somente após recebê-lo e obter autorização.</li>
+                    <li>Confirmar autorização para uso das imagens de marca e manter a identidade visual conforme as orientações oficiais.</li>
                     <li>Revisar fluxos, nomenclaturas e campos com os responsáveis da operação e de TI.</li>
                     <li>Planejar perfis por função, trilha de auditoria administrativa e política de retenção.</li>
                     <li>Definir provedor e arquitetura de IA antes de desenvolver qualquer integração real.</li>
@@ -151,7 +151,7 @@
     </main>
     <footer class="portal-footer docs-footer">
         <a class="docs-footer-brand" href="{% url 'inicio' %}">
-            <img src="{% static 'equipamentos/images/ctg-brasil-logo.jpeg' %}" alt="CTG Brasil">
+            <img src="{% static 'equipamentos/images/ctg-brasil-logo.jpeg' %}" alt="CTG Brasil" width="90" height="40">
             <span>AssetTrack — página inicial</span>
         </a>
         <p>Protótipo independente para demonstração. Não oficial ou homologado pela CTG Brasil.</p>
