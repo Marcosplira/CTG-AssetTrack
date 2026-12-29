@@ -46,11 +46,12 @@ class ScannerViewTests(AssetTrackTestCase):
         self.assertContains(inicio, 'Controle de ativos')
         self.assertContains(inicio, 'Assistente virtual demonstrativo')
         self.assertContains(inicio, 'equipamentos/images/ctg-brasil-emblema.jpg')
-        self.assertContains(inicio, 'equipamentos/images/ctg-brasil-logo.jpeg')
+        self.assertContains(inicio, 'equipamentos/images/ctg-brasil-logo-horizontal.jpg')
         self.assertContains(inicio, 'https://www.ctgbr.com.br/relatorioanual2025/')
         self.assertContains(inicio, 'https://www.instagram.com/ctgbrasil/')
         self.assertEqual(documentacao.status_code, 200)
         self.assertContains(documentacao, 'Conheça o sistema')
+        self.assertContains(documentacao, 'equipamentos/images/ctg-brasil-logo-horizontal.jpg')
 
     def test_dashboard_search_and_status_filter(self):
         response = self.client.get('/painel/?q=fur&situacao=DISPONIVEL')
