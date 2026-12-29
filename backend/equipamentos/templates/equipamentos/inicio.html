@@ -13,7 +13,7 @@
 <body>
     <header class="portal-header">
         <a class="portal-brand" href="{% url 'inicio' %}" aria-label="CTG AssetTrack - página inicial">
-            <span class="portal-brand-mark" aria-hidden="true">CTG</span>
+            <span class="portal-brand-mark"><img src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}" alt=""></span>
             <span><strong>AssetTrack</strong><small>CONTROLE DE ATIVOS</small></span>
         </a>
         <nav class="portal-nav" aria-label="Navegação principal">
@@ -37,7 +37,7 @@
                     <a class="portal-button portal-button-yellow" href="/admin/login/?next={% url 'scanner' %}">Acessar painel</a>
                     <a class="portal-button portal-button-outline" href="{% url 'documentacao' %}">Conhecer o projeto</a>
                 </div>
-                <p class="brand-disclaimer">Identidade visual provisória. O logotipo oficial poderá ser incluído após o envio e a autorização de uso.</p>
+                <p class="brand-disclaimer">Projeto demonstrativo independente. O uso dos arquivos de marca nesta interface não indica vínculo, patrocínio ou homologação institucional.</p>
             </div>
             <div class="hero-showcase" aria-label="Prévia demonstrativa do sistema">
                 <div class="showcase-bar"><span></span><span></span><span></span><small>PAINEL DE ATIVOS</small></div>
@@ -58,7 +58,7 @@
 
         <section class="portal-section" id="recursos">
             <div class="section-heading">
-                <p class="portal-eyebrow portal-eyebrow-green">PROJETO</p>
+                <p class="portal-eyebrow portal-eyebrow-accent">PROJETO</p>
                 <h2>Operação clara do cadastro ao retorno</h2>
                 <p>Uma base demonstrativa que reúne as etapas mais frequentes do controle de ferramentas.</p>
             </div>
@@ -84,12 +84,16 @@
     </main>
 
     <footer class="portal-footer">
-        <a class="portal-brand portal-brand-footer" href="{% url 'inicio' %}">
-            <span class="portal-brand-mark" aria-hidden="true">CTG</span>
+        <a class="portal-brand portal-brand-footer" href="{% url 'inicio' %}" aria-label="CTG AssetTrack, início">
+            <img class="portal-footer-logo" src="{% static 'equipamentos/images/ctg-brasil-logo.jpeg' %}" alt="CTG Brasil">
             <span><strong>AssetTrack</strong><small>PROJETO DEMONSTRATIVO INDEPENDENTE</small></span>
         </a>
         <p>Não é um sistema oficial nem homologado pela CTG Brasil. O uso de marca, dados ou infraestrutura corporativa depende de autorização.</p>
-        <a href="{% url 'documentacao' %}">Documentação</a>
+        <div class="portal-footer-links">
+            <a href="{% url 'documentacao' %}">Documentação</a>
+            <a href="https://www.ctgbr.com.br/relatorioanual2025/" target="_blank" rel="noopener noreferrer">Site CTG Brasil <span aria-hidden="true">↗</span></a>
+            <a href="https://www.instagram.com/ctgbrasil/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+        </div>
     </footer>
     {% include "equipamentos/componentes/assistente.html" %}
 </body>

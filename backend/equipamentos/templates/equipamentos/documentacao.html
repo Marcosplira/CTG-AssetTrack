@@ -13,7 +13,7 @@
 <body>
     <header class="portal-header">
         <a class="portal-brand" href="{% url 'inicio' %}" aria-label="CTG AssetTrack - página inicial">
-            <span class="portal-brand-mark" aria-hidden="true">CTG</span>
+            <span class="portal-brand-mark"><img src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}" alt=""></span>
             <span><strong>AssetTrack</strong><small>CONTROLE DE ATIVOS</small></span>
         </a>
         <nav class="portal-nav" aria-label="Navegação principal">
@@ -126,6 +126,7 @@
                 <p>O repositório contém um roteiro de implantação manual no PythonAnywhere e um Compose para desenvolvimento. Não há publicação automática, endereço de produção ou conta configurada.</p>
                 <p>Antes de publicar, configure segredo forte, token da API, host permitido, HTTPS, banco apropriado, armazenamento de mídia, backup e política de acesso. Leia o comando <code>manage.py check --deploy</code> e resolva seus avisos conforme o domínio concreto.</p>
                 <p><a class="docs-inline-link" href="https://github.com/Marcosplira/CTG-AssetTrack/blob/main/backend/DEPLOY_PYTHONANYWHERE.md">Consultar instruções detalhadas de hospedagem</a></p>
+                <p>O rodapé direciona aos canais públicos indicados: <a class="docs-inline-link" href="https://www.ctgbr.com.br/relatorioanual2025/" target="_blank" rel="noopener noreferrer">site CTG Brasil</a> e <a class="docs-inline-link" href="https://www.instagram.com/ctgbrasil/" target="_blank" rel="noopener noreferrer">Instagram CTG Brasil</a>.</p>
             </section>
 
             <section id="assistente">
@@ -149,9 +150,16 @@
         </article>
     </main>
     <footer class="portal-footer docs-footer">
-        <a href="{% url 'inicio' %}">CTG AssetTrack — página inicial</a>
+        <a class="docs-footer-brand" href="{% url 'inicio' %}">
+            <img src="{% static 'equipamentos/images/ctg-brasil-logo.jpeg' %}" alt="CTG Brasil">
+            <span>AssetTrack — página inicial</span>
+        </a>
         <p>Protótipo independente para demonstração. Não oficial ou homologado pela CTG Brasil.</p>
-        <a href="{% url 'scanner' %}">Painel operacional</a>
+        <div class="portal-footer-links">
+            <a href="{% url 'scanner' %}">Painel operacional</a>
+            <a href="https://www.ctgbr.com.br/relatorioanual2025/" target="_blank" rel="noopener noreferrer">Site CTG Brasil <span aria-hidden="true">↗</span></a>
+            <a href="https://www.instagram.com/ctgbrasil/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+        </div>
     </footer>
     {% include "equipamentos/componentes/assistente.html" %}
 </body>

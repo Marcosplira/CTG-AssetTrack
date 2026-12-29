@@ -14,6 +14,7 @@ Aplicação web demonstrativa para cadastro, consulta e rastreabilidade de ferra
 - Exportação CSV do inventário filtrado, com proteção contra fórmulas de planilha.
 - API JSON protegida por token Bearer para integração com Node.js/TypeScript.
 - Página pública de apresentação e documentação navegável do sistema.
+- Identidade visual com os logos fornecidos e links para os canais públicos da CTG Brasil.
 - Assistente demonstrativo de perguntas frequentes, executado localmente sem enviar mensagens ou dados a provedores externos.
 - Configuração por variáveis de ambiente para desenvolvimento, PostgreSQL e deploy.
 

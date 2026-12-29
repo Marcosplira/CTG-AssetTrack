@@ -45,6 +45,10 @@ class ScannerViewTests(AssetTrackTestCase):
         self.assertEqual(inicio.status_code, 200)
         self.assertContains(inicio, 'Controle de ativos')
         self.assertContains(inicio, 'Assistente virtual demonstrativo')
+        self.assertContains(inicio, 'equipamentos/images/ctg-brasil-emblema.jpg')
+        self.assertContains(inicio, 'equipamentos/images/ctg-brasil-logo.jpeg')
+        self.assertContains(inicio, 'https://www.ctgbr.com.br/relatorioanual2025/')
+        self.assertContains(inicio, 'https://www.instagram.com/ctgbrasil/')
         self.assertEqual(documentacao.status_code, 200)
         self.assertContains(documentacao, 'Conheça o sistema')
 

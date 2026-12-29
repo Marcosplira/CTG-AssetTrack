@@ -13,8 +13,8 @@
 </head>
 <body>
     <header class="topbar">
-        <a class="brand" href="{% url 'scanner' %}" aria-label="CTG AssetTrack - início">
-            <span class="brand-mark" aria-hidden="true">CTG</span>
+        <a class="brand" href="{% url 'inicio' %}" aria-label="CTG AssetTrack - página inicial">
+            <span class="brand-mark"><img src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}" alt=""></span>
             <span><strong>AssetTrack</strong><small>CONTROLE DE ATIVOS</small></span>
         </a>
         <nav class="topbar-actions" aria-label="Navegação principal">
@@ -238,7 +238,17 @@
                 </table>
             </div>
         </section>
-        <footer class="page-footer">CTG AssetTrack · Projeto demonstrativo independente para controle de ativos.</footer>
+        <footer class="dashboard-footer">
+            <div class="dashboard-footer-brand">
+                <img src="{% static 'equipamentos/images/ctg-brasil-logo.jpeg' %}" alt="CTG Brasil">
+                <span>AssetTrack · Projeto demonstrativo independente, não oficial nem homologado</span>
+            </div>
+            <nav aria-label="Links externos">
+                <a href="https://www.ctgbr.com.br/relatorioanual2025/" target="_blank" rel="noopener noreferrer">Site CTG Brasil <span aria-hidden="true">↗</span></a>
+                <a href="https://www.instagram.com/ctgbrasil/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+                <a href="{% url 'documentacao' %}">Documentação</a>
+            </nav>
+        </footer>
     </main>
     {% include "equipamentos/componentes/assistente.html" %}
 </body>
