@@ -1,0 +1,72 @@
+:root {
+    color-scheme: light;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1b2b3a;
+    background: #f3f6f9;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.page-actions { display: flex; justify-content: flex-end; gap: 10px; width: min(1020px, 100%); margin: 22px auto 12px; }
+.page-actions a, .page-actions button { min-height: 40px; padding: 10px 14px; border: 0; border-radius: 7px; color: #fff; background: #1769aa; font: inherit; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.page-actions a { color: #123454; background: #e4edf5; }
+.record-sheet { width: min(1020px, 100%); margin: 0 auto 32px; padding: 36px 42px; border: 1px solid #e1e8ef; border-radius: 14px; background: #fff; box-shadow: 0 4px 18px rgba(26, 50, 73, .06); }
+.record-header, .brand, .identity, .record-content { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.record-header { padding-bottom: 20px; border-bottom: 2px solid #123454; }
+.brand { justify-content: flex-start; gap: 14px; }
+.brand img { object-fit: contain; }
+.brand p, .eyebrow { margin: 0 0 4px; color: #5683a7; font-size: 10px; font-weight: 750; letter-spacing: .12em; }
+.brand h1 { margin: 0; color: #123454; font-size: 25px; }
+.status-badge { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.status-disponivel { color: #18745d; background: #e4f5ef; }
+.status-emprestada { color: #99611b; background: #fff2df; }
+.status-manutencao { color: #665a9f; background: #f0edfb; }
+.status-baixada { color: #687786; background: #edf0f3; }
+.identity { padding: 24px 0; border-bottom: 1px solid #e1e8ef; }
+.identity h2 { margin: 4px 0; color: #123454; font-size: 25px; }
+.asset-code { margin: 0; color: #68798a; font-weight: 650; }
+.patrimony { min-width: 205px; padding: 14px 18px; border-radius: 8px; background: #f3f6f9; }
+.patrimony span, .patrimony strong { display: block; }
+.patrimony span { color: #68798a; font-size: 12px; }
+.patrimony strong { margin-top: 5px; color: #123454; font-size: 17px; }
+.record-content { align-items: flex-start; padding: 24px 0; }
+.record-content > div { flex: 1; }
+.record-sheet h3 { margin: 0 0 14px; color: #123454; font-size: 16px; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; margin: 0; }
+.facts dt { color: #68798a; font-size: 12px; }
+.facts dd { margin: 4px 0 0; color: #263b4e; font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
+.qr-panel { width: 200px; flex: 0 0 200px; padding: 16px; border: 1px solid #e1e8ef; border-radius: 10px; text-align: center; }
+.qr-panel h3 { margin-bottom: 10px; font-size: 14px; }
+.qr-panel img { width: 132px; height: 132px; object-fit: contain; }
+.qr-panel p { margin: 8px 0 0; color: #68798a; font-size: 11px; line-height: 1.4; }
+.maintenance-note { margin-top: 20px; padding: 12px; border: 1px solid #d9d2f0; border-radius: 8px; color: #51457f; background: #f5f2fc; font-size: 13px; }
+.maintenance-note p { margin: 6px 0; }
+.maintenance-note small { color: #716792; }
+.history-section { margin-top: 14px; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+thead { background: #f3f6f9; }
+th, td { padding: 10px; border-bottom: 1px solid #e8edf2; vertical-align: top; }
+th { color: #68798a; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+td { color: #40566b; font-size: 12px; }
+.empty-cell { color: #68798a; text-align: center; }
+.record-footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid #e1e8ef; color: #68798a; font-size: 10px; }
+
+@media (max-width: 700px) {
+    .page-actions { padding: 0 12px; }
+    .record-sheet { padding: 24px 18px; border-radius: 0; }
+    .record-header, .identity, .record-content { align-items: flex-start; flex-direction: column; }
+    .patrimony { min-width: 0; width: 100%; }
+    .facts { grid-template-columns: 1fr; }
+    .qr-panel { width: 100%; }
+}
+
+@page { size: A4 portrait; margin: 12mm; }
+
+@media print {
+    html, body { background: #fff; }
+    .page-actions { display: none !important; }
+    .record-sheet { width: auto; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+    .record-header, .identity, .record-content, .history-section { break-inside: avoid; page-break-inside: avoid; }
+    .record-sheet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

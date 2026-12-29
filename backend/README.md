@@ -11,8 +11,12 @@ Aplicação web demonstrativa para cadastro, consulta e rastreabilidade de ferra
 - Filtros por situação e categoria, com paginação, além de filtros rápidos sem recarregar a página atual.
 - Resumo de itens disponíveis, emprestados, em manutenção e baixados.
 - Impressão de etiqueta QR do ativo selecionado em formato compacto de 80 × 50 mm.
-- Registro autenticado de retiradas e devoluções, com histórico recente.
-- Exportação CSV do inventário filtrado, com proteção contra fórmulas de planilha.
+- Impressão em lote das etiquetas QR cadastradas, organizadas em folhas A4.
+- Ficha imprimível por ativo com seus dados cadastrados, QR Code e históricos recentes.
+- Registro autenticado de retiradas e devoluções, com identificação dos operadores de cada etapa.
+- Fluxo de manutenção com motivo, responsável pelo registro, conclusão e liberação auditada.
+- Alertas visuais, histórico recente de movimentações e manutenções e exportação CSV.
+- Exportação CSV do inventário filtrado e de relatórios dos últimos 30 dias, com proteção contra fórmulas de planilha.
 - API JSON protegida por token Bearer para integração com Node.js/TypeScript.
 - Página pública de apresentação e documentação navegável do sistema.
 - Identidade visual com os logos fornecidos e links para os canais públicos da CTG Brasil.
@@ -93,11 +97,11 @@ O Compose aplica as migrações e inicia o servidor de desenvolvimento em `http:
 ```text
 core/                         Configurações Django, URLs e WSGI
 equipamentos/
-  forms.py                    Validação da retirada
-  models.py                   Ferramentas e movimentações
-  views.py                    Painel, exportação e API
+  forms.py                    Validação de retiradas e manutenção
+  models.py                   Ferramentas, movimentações e manutenção
+  views.py                    Painel, relatórios, impressão e API
   templates/equipamentos/     Páginas, documentação e componentes
-  static/equipamentos/        CSS e JavaScript da interface e do FAQ
+  static/equipamentos/        CSS e JavaScript da interface, impressão e FAQ
 frontend/                     Cliente TypeScript para a API
 GUIA_DO_USUARIO.md            Operação do sistema
 DEPLOY_PYTHONANYWHERE.md      Roteiro de publicação
@@ -108,6 +112,9 @@ docker-compose.yml            Desenvolvimento com PostgreSQL
 
 - O painel `/painel/` exige autenticação Django e redireciona ao login em `/admin/login/`; a administração das contas fica em `/admin/`.
 - A página inicial e a documentação são públicas; o inventário e o histórico ficam em `/painel/`, protegido por login.
+- A impressão de etiquetas em lote (`/etiquetas/`) e a ficha de cada ativo também exigem login. Os relatórios de movimentações e manutenções incluem apenas registros dos últimos 30 dias.
+- O fluxo de manutenção só permite enviar ferramentas disponíveis e bloqueia sua retirada até a conclusão. Os registros guardam o operador que enviou e o que liberou o ativo; registros antigos podem não ter operador associado.
+- A ficha imprime somente os campos atualmente cadastrados (incluindo patrimônio, categoria, conservação, localização, responsável, QR e históricos). O projeto não mantém quantidade, valor de aquisição, nota fiscal ou foto do ativo.
 - A API `GET /api/ferramentas/` exige `Authorization: Bearer <token>`. O token vem de `ASSETTRACK_API_TOKEN`.
 - A resposta da API contém dados de inventário e responsável. Use HTTPS, controle a distribuição do token e confirme autorização antes de integrar ou publicar esses dados.
 - `DJANGO_DEBUG=false`, uma chave secreta exclusiva (mínimo de 50 caracteres), um token da API (mínimo de 32 caracteres) e `DJANGO_ALLOWED_HOSTS` adequado são obrigatórios em produção. As configurações seguras de cookies e redirecionamento HTTPS são ativadas nesse modo.

@@ -6,10 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#123454">
     <title>CTG AssetTrack | Gestão de ativos</title>
-    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=6">
     <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-    <script src="{% static 'equipamentos/js/scanner.js' %}?v=2" defer></script>
+    <script src="{% static 'equipamentos/js/scanner.js' %}?v=3" defer></script>
+    <script src="{% static 'equipamentos/js/impressao.js' %}?v=1" defer></script>
 </head>
 <body>
     <header class="topbar">
@@ -21,6 +22,8 @@
             <a href="{% url 'inicio' %}">Início</a>
             <a href="#inventario">Inventário</a>
             <a href="#movimentacoes">Movimentações</a>
+            <a href="#manutencoes">Manutenções</a>
+            <a href="{% url 'etiquetas_lote' %}">Etiquetas</a>
             <a href="{% url 'documentacao' %}">Documentação</a>
             <a class="admin-link" href="/admin/">Administração <span aria-hidden="true">↗</span></a>
         </nav>
@@ -33,7 +36,12 @@
                 <h1>Gestão de ativos</h1>
                 <p class="welcome-copy">Consulte equipamentos, registre movimentações e acompanhe o inventário.</p>
             </div>
-            <a class="button button-light" href="{{ url_exportacao }}">Baixar inventário CSV</a>
+            <div class="hero-actions">
+                <a class="button button-light" href="{{ url_exportacao }}">Inventário CSV</a>
+                <a class="button button-light" href="{{ url_exportacao_movimentacoes }}">Movimentações CSV</a>
+                <a class="button button-light" href="{{ url_exportacao_manutencoes }}">Manutenções CSV</a>
+                <a class="button button-light" href="{{ url_etiquetas_lote }}">Etiquetas em lote</a>
+            </div>
         </section>
 
         {% if messages %}
@@ -95,6 +103,7 @@
                             </div>
                             <span class="status-badge status-{{ ferramenta.situacao|lower }}">{{ ferramenta.get_situacao_display }}</span>
                         </div>
+                        <a class="asset-sheet-link" href="{% url 'ficha_ferramenta' ferramenta.id %}">Abrir ficha completa do ativo</a>
                         <dl class="asset-facts">
                             <div><dt>Categoria</dt><dd>{{ ferramenta.categoria }}</dd></div>
                             <div><dt>Marca / modelo</dt><dd>{{ ferramenta.marca_modelo }}</dd></div>
@@ -112,13 +121,24 @@
                                     <p>Patrimônio: {{ ferramenta.numero_patrimonio }}</p>
                                 </div>
                             </div>
-                            <button class="button button-label" type="button" data-print-label aria-label="Imprimir etiqueta do ativo {{ ferramenta.codigo_identificacao }}">Imprimir etiqueta</button>
+                            <button class="button button-label" type="button" data-print aria-label="Imprimir etiqueta do ativo {{ ferramenta.codigo_identificacao }}">Imprimir etiqueta</button>
                             <p class="label-hint">Formato compacto de 80 × 50 mm. Confira a escala na janela de impressão.</p>
+                        {% endif %}
+                        {% if manutencao_aberta %}
+                            <div class="maintenance-alert" role="status">
+                                <strong>Manutenção em aberto</strong>
+                                <span>{{ manutencao_aberta.descricao_defeito }}</span>
+                                <small>
+                                    Registrada em {{ manutencao_aberta.registrada_em|date:"d/m/Y H:i" }}
+                                    {% if manutencao_aberta.registrada_por %}por {{ manutencao_aberta.registrada_por.get_full_name|default:manutencao_aberta.registrada_por.get_username }}{% endif %}
+                                </small>
+                            </div>
                         {% endif %}
                         {% if ferramenta.situacao == 'DISPONIVEL' %}
                             <form method="post" class="movement-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
+                                <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
                                 <input type="hidden" name="acao" value="retirar">
                                 <label for="colaborador">Responsável pela retirada</label>
                                 <input id="colaborador" name="colaborador" type="text" maxlength="100" autocomplete="name" required>
@@ -126,13 +146,40 @@
                                 <input id="setor" name="setor" type="text" maxlength="100" required>
                                 <button class="button button-primary" type="submit">Registrar retirada</button>
                             </form>
+                            <details class="maintenance-action">
+                                <summary>Enviar para manutenção</summary>
+                                <form method="post" class="movement-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
+                                    <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
+                                    <input type="hidden" name="acao" value="manutencao">
+                                    <label for="descricao-defeito">Defeito ou motivo</label>
+                                    <textarea id="descricao-defeito" name="descricao_defeito" maxlength="500" rows="3" required></textarea>
+                                    <button class="button button-maintenance" type="submit">Confirmar envio</button>
+                                </form>
+                            </details>
                         {% elif ferramenta.situacao == 'EMPRESTADA' %}
                             <form method="post" class="movement-form">
                                 {% csrf_token %}
                                 <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
+                                <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
                                 <input type="hidden" name="acao" value="devolver">
                                 <button class="button button-return" type="submit">Registrar devolução</button>
                             </form>
+                        {% elif ferramenta.situacao == 'MANUTENCAO' %}
+                            {% if manutencao_aberta %}
+                                <form method="post" class="movement-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
+                                    <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
+                                    <input type="hidden" name="acao" value="liberar_manutencao">
+                                    <label for="observacao-conclusao">Serviço realizado (opcional)</label>
+                                    <textarea id="observacao-conclusao" name="observacao_conclusao" maxlength="500" rows="2"></textarea>
+                                    <button class="button button-return" type="submit">Concluir e liberar</button>
+                                </form>
+                            {% else %}
+                                <p class="maintenance-warning">Não há um registro aberto para esta manutenção. Verifique com a Administração antes de alterar a situação.</p>
+                            {% endif %}
                         {% endif %}
                     </div>
                 {% endif %}
@@ -207,7 +254,10 @@
                                     <td>{{ item.localizacao }}</td>
                                     <td>{{ item.responsavel|default:"Almoxarifado" }}</td>
                                     <td><span class="status-badge status-{{ item.situacao|lower }}">{{ item.get_situacao_display }}</span></td>
-                                    <td><a class="row-action" href="?codigo={{ item.codigo_identificacao|urlencode }}">Abrir</a></td>
+                                    <td>
+                                        <a class="row-action" href="?codigo={{ item.codigo_identificacao|urlencode }}">Abrir</a>
+                                        <a class="row-action" href="{% url 'ficha_ferramenta' item.id %}">Ficha</a>
+                                    </td>
                                 </tr>
                             {% empty %}
                                 <tr><td class="empty-state" colspan="6">Nenhum ativo encontrado. Ajuste os filtros ou cadastre ferramentas na Administração.</td></tr>
@@ -248,6 +298,8 @@
                             <th scope="col">Setor de destino</th>
                             <th scope="col">Retirada</th>
                             <th scope="col">Devolução</th>
+                            <th scope="col">Devolvido por</th>
+                            <th scope="col">Registrado por</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -258,9 +310,47 @@
                                 <td>{{ movimentacao.setor_destino }}</td>
                                 <td>{{ movimentacao.data_retirada|date:"d/m/Y H:i" }}</td>
                                 <td>{% if movimentacao.data_devolucao %}{{ movimentacao.data_devolucao|date:"d/m/Y H:i" }}{% else %}<span class="status-badge status-emprestada">Em aberto</span>{% endif %}</td>
+                                <td>{% if movimentacao.devolvido_por %}{{ movimentacao.devolvido_por.get_full_name|default:movimentacao.devolvido_por.get_username }}{% else %}—{% endif %}</td>
+                                <td>{% if movimentacao.registrado_por %}{{ movimentacao.registrado_por.get_full_name|default:movimentacao.registrado_por.get_username }}{% else %}<span class="muted">Registro legado</span>{% endif %}</td>
                             </tr>
                         {% empty %}
-                            <tr><td class="empty-state" colspan="5">Ainda não há movimentações registradas.</td></tr>
+                            <tr><td class="empty-state" colspan="7">Não há movimentações nos últimos 30 dias.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel history-panel" id="manutencoes">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">CONDIÇÃO DOS ATIVOS</p>
+                    <h2>Histórico de manutenção · últimos 30 dias</h2>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Ferramenta</th>
+                            <th scope="col">Defeito / motivo</th>
+                            <th scope="col">Registrada em</th>
+                            <th scope="col">Registrada por</th>
+                            <th scope="col">Conclusão</th>
+                            <th scope="col">Liberada por</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for manutencao in manutencoes_recentes %}
+                            <tr>
+                                <td><strong>{{ manutencao.ferramenta.nome }}</strong><small>{{ manutencao.ferramenta.codigo_identificacao }}</small></td>
+                                <td>{{ manutencao.descricao_defeito }}</td>
+                                <td>{{ manutencao.registrada_em|date:"d/m/Y H:i" }}</td>
+                                <td>{% if manutencao.registrada_por %}{{ manutencao.registrada_por.get_full_name|default:manutencao.registrada_por.get_username }}{% else %}<span class="muted">Registro legado</span>{% endif %}</td>
+                                <td>{% if manutencao.concluida_em %}{{ manutencao.concluida_em|date:"d/m/Y H:i" }}{% else %}<span class="status-badge status-manutencao">Em aberto</span>{% endif %}</td>
+                                <td>{% if manutencao.liberada_por %}{{ manutencao.liberada_por.get_full_name|default:manutencao.liberada_por.get_username }}{% else %}—{% endif %}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td class="empty-state" colspan="6">Não há manutenções registradas nos últimos 30 dias.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

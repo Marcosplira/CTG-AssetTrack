@@ -61,8 +61,4 @@
         if (selectedButton) applyQuickFilter(selectedButton.dataset.quickFilter);
     }
 
-    const printLabelButton = document.querySelector('[data-print-label]');
-    if (printLabelButton) {
-        printLabelButton.addEventListener('click', () => window.print());
-    }
 })();

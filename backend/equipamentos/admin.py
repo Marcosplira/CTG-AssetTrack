@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Ferramenta, Movimentacao
+from .models import Ferramenta, Manutencao, Movimentacao
 
 @admin.register(Ferramenta)
 class FerramentaAdmin(admin.ModelAdmin):
@@ -9,7 +9,23 @@ class FerramentaAdmin(admin.ModelAdmin):
 
 @admin.register(Movimentacao)
 class MovimentacaoAdmin(admin.ModelAdmin):
-    list_display = ('ferramenta', 'colaborador', 'setor_destino', 'data_retirada', 'data_devolucao')
+    list_display = (
+        'ferramenta', 'colaborador', 'setor_destino',
+        'data_retirada', 'data_devolucao', 'registrado_por', 'devolvido_por',
+    )
     list_filter = ('setor_destino', 'data_retirada')
 
+
+@admin.register(Manutencao)
+class ManutencaoAdmin(admin.ModelAdmin):
+    list_display = (
+        'ferramenta', 'registrada_em', 'registrada_por',
+        'concluida_em', 'liberada_por',
+    )
+    list_filter = ('registrada_em', 'concluida_em')
+    search_fields = (
+        'ferramenta__codigo_identificacao',
+        'ferramenta__nome',
+        'descricao_defeito',
+    )
 

@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
 from django.test import Client, TestCase, override_settings
 
-from .models import Ferramenta, Movimentacao
+from .models import Ferramenta, Manutencao, Movimentacao
 
 
 class AssetTrackTestCase(TestCase):
@@ -15,9 +15,11 @@ class AssetTrackTestCase(TestCase):
         media_settings.enable()
         self.addCleanup(media_settings.disable)
 
-        self.client.force_login(
-            get_user_model().objects.create_user(username='operador', password='senha-teste')
+        self.usuario = get_user_model().objects.create_user(
+            username='operador',
+            password='senha-teste',
         )
+        self.client.force_login(self.usuario)
         self.ferramenta = Ferramenta.objects.create(
             codigo_identificacao='FUR-01',
             nome='Furadeira',
@@ -76,6 +78,8 @@ class ScannerViewTests(AssetTrackTestCase):
         self.assertContains(response, 'Imprimir etiqueta')
         self.assertContains(response, 'Código: FUR-01')
         self.assertContains(response, 'Patrimônio: PAT-001')
+        self.assertContains(response, 'Enviar para manutenção')
+        self.assertContains(response, 'Etiquetas em lote')
 
     def test_checkout_and_return_update_inventory_and_history(self):
         retirada = self.client.post('/painel/', {
@@ -92,6 +96,7 @@ class ScannerViewTests(AssetTrackTestCase):
         movimentacao = Movimentacao.objects.get(ferramenta=self.ferramenta)
         self.assertEqual(movimentacao.setor_destino, 'Manutenção')
         self.assertIsNone(movimentacao.data_devolucao)
+        self.assertEqual(movimentacao.registrado_por, self.usuario)
 
         devolucao = self.client.post('/painel/', {
             'acao': 'devolver',
@@ -104,6 +109,61 @@ class ScannerViewTests(AssetTrackTestCase):
         self.assertEqual(self.ferramenta.situacao, 'DISPONIVEL')
         self.assertEqual(self.ferramenta.localizacao, 'Almoxarifado Central')
         self.assertIsNotNone(movimentacao.data_devolucao)
+        self.assertEqual(movimentacao.devolvido_por, self.usuario)
+
+    def test_maintenance_blocks_checkout_and_release_tracks_audit(self):
+        enviada = self.client.post('/painel/', {
+            'acao': 'manutencao',
+            'ferramenta_id': self.ferramenta.pk,
+            'codigo': self.ferramenta.codigo_identificacao,
+            'descricao_defeito': '  Cabo danificado  ',
+        })
+
+        self.assertEqual(enviada.status_code, 302)
+        self.ferramenta.refresh_from_db()
+        self.assertEqual(self.ferramenta.situacao, 'MANUTENCAO')
+        manutencao = Manutencao.objects.get(ferramenta=self.ferramenta)
+        self.assertEqual(manutencao.descricao_defeito, 'Cabo danificado')
+        self.assertEqual(manutencao.registrada_por, self.usuario)
+
+        retirada = self.client.post('/painel/', {
+            'acao': 'retirar',
+            'ferramenta_id': self.ferramenta.pk,
+            'colaborador': 'Ana Silva',
+            'setor': 'Manutenção',
+        })
+        self.assertEqual(retirada.status_code, 302)
+        self.assertEqual(Movimentacao.objects.count(), 0)
+        self.ferramenta.refresh_from_db()
+        self.assertEqual(self.ferramenta.situacao, 'MANUTENCAO')
+
+        liberada = self.client.post('/painel/', {
+            'acao': 'liberar_manutencao',
+            'ferramenta_id': self.ferramenta.pk,
+            'codigo': self.ferramenta.codigo_identificacao,
+            'observacao_conclusao': 'Cabo substituído',
+        })
+
+        self.assertEqual(liberada.status_code, 302)
+        self.ferramenta.refresh_from_db()
+        manutencao.refresh_from_db()
+        self.assertEqual(self.ferramenta.situacao, 'DISPONIVEL')
+        self.assertIsNotNone(manutencao.concluida_em)
+        self.assertEqual(manutencao.liberada_por, self.usuario)
+        self.assertEqual(manutencao.observacao_conclusao, 'Cabo substituído')
+
+    def test_invalid_maintenance_does_not_change_status_or_create_history(self):
+        response = self.client.post('/painel/', {
+            'acao': 'manutencao',
+            'ferramenta_id': self.ferramenta.pk,
+            'codigo': self.ferramenta.codigo_identificacao,
+            'descricao_defeito': '   ',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Manutencao.objects.count(), 0)
+        self.ferramenta.refresh_from_db()
+        self.assertEqual(self.ferramenta.situacao, 'DISPONIVEL')
 
     def test_invalid_checkout_does_not_create_movement(self):
         response = self.client.post('/painel/', {
@@ -127,6 +187,69 @@ class ScannerViewTests(AssetTrackTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'text/csv; charset=utf-8')
         self.assertIn(",'=1+1,", response.content.decode('utf-8-sig'))
+
+    def test_maintenance_export_escapes_formulas_and_reports_operator(self):
+        self.client.post('/painel/', {
+            'acao': 'manutencao',
+            'ferramenta_id': self.ferramenta.pk,
+            'codigo': self.ferramenta.codigo_identificacao,
+            'descricao_defeito': '=1+1',
+        })
+
+        response = self.client.get('/painel/?exportar=manutencoes')
+        conteudo = response.content.decode('utf-8-sig')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/csv; charset=utf-8')
+        self.assertIn("'=1+1", conteudo)
+        self.assertIn('operador', conteudo)
+
+    def test_movement_export_includes_recording_operator(self):
+        self.client.post('/painel/', {
+            'acao': 'retirar',
+            'ferramenta_id': self.ferramenta.pk,
+            'colaborador': 'Ana Silva',
+            'setor': 'Manutenção',
+        })
+
+        response = self.client.get('/painel/?exportar=movimentacoes')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('operador', response.content.decode('utf-8-sig'))
+
+    def test_batch_labels_and_asset_sheet_require_login(self):
+        client = Client()
+        self.assertEqual(client.get('/etiquetas/').status_code, 302)
+        self.assertEqual(
+            client.get(f'/ferramentas/{self.ferramenta.pk}/ficha/').status_code,
+            302,
+        )
+
+        etiquetas = self.client.get('/etiquetas/')
+        ficha = self.client.get(f'/ferramentas/{self.ferramenta.pk}/ficha/')
+
+        self.assertEqual(etiquetas.status_code, 200)
+        self.assertContains(etiquetas, '1 ativo')
+        self.assertContains(etiquetas, 'PAT-001')
+        self.assertEqual(ficha.status_code, 200)
+        self.assertContains(ficha, 'Ficha do ativo')
+        self.assertContains(ficha, 'Modelo de teste')
+
+        for numero in range(2, 12):
+            Ferramenta.objects.create(
+                codigo_identificacao=f'FUR-{numero:02d}',
+                nome=f'Ferramenta {numero}',
+                categoria='Elétrica',
+                marca_modelo='Modelo de teste',
+                numero_patrimonio=f'PAT-{numero:03d}',
+                estado_conservacao='Bom',
+                localizacao='Almoxarifado Central',
+            )
+
+        etiquetas = self.client.get('/etiquetas/')
+        self.assertEqual(etiquetas.context['total_etiquetas'], 11)
+        self.assertEqual(len(etiquetas.context['folhas']), 2)
+        self.assertEqual([len(folha) for folha in etiquetas.context['folhas']], [10, 1])
 
     def test_api_requires_bearer_token(self):
         client = Client()

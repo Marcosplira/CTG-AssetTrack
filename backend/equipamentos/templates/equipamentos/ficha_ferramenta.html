@@ -1,0 +1,114 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ficha {{ ferramenta.codigo_identificacao }} | CTG AssetTrack</title>
+    <link rel="stylesheet" href="{% static 'equipamentos/css/ficha_ferramenta.css' %}?v=1">
+    <script src="{% static 'equipamentos/js/impressao.js' %}?v=1" defer></script>
+</head>
+<body>
+    <nav class="page-actions" aria-label="Ações da ficha">
+        <a href="{% url 'scanner' %}?codigo={{ ferramenta.codigo_identificacao|urlencode }}">Voltar ao painel</a>
+        <button type="button" data-print>Imprimir ficha</button>
+    </nav>
+    <main class="record-sheet">
+        <header class="record-header">
+            <div class="brand">
+                <img src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}" alt="" width="54" height="54">
+                <div>
+                    <p>CONTROLE DE ATIVOS</p>
+                    <h1>Ficha do ativo</h1>
+                </div>
+            </div>
+            <span class="status-badge status-{{ ferramenta.situacao|lower }}">{{ ferramenta.get_situacao_display }}</span>
+        </header>
+        <section class="identity">
+            <div>
+                <p class="eyebrow">IDENTIFICAÇÃO</p>
+                <h2>{{ ferramenta.nome }}</h2>
+                <p class="asset-code">{{ ferramenta.codigo_identificacao }}</p>
+            </div>
+            <div class="patrimony">
+                <span>Número de patrimônio</span>
+                <strong>{{ ferramenta.numero_patrimonio }}</strong>
+            </div>
+        </section>
+        <section class="record-content">
+            <div>
+                <h3>Dados cadastrados</h3>
+                <dl class="facts">
+                    <div><dt>Categoria</dt><dd>{{ ferramenta.categoria }}</dd></div>
+                    <div><dt>Marca / modelo</dt><dd>{{ ferramenta.marca_modelo|default:"Não informado" }}</dd></div>
+                    <div><dt>Estado de conservação</dt><dd>{{ ferramenta.estado_conservacao }}</dd></div>
+                    <div><dt>Localização</dt><dd>{{ ferramenta.localizacao|default:"Não informada" }}</dd></div>
+                    <div><dt>Responsável atual</dt><dd>{{ ferramenta.responsavel|default:"Almoxarifado" }}</dd></div>
+                    <div><dt>Situação</dt><dd>{{ ferramenta.get_situacao_display }}</dd></div>
+                </dl>
+                {% if manutencao_aberta %}
+                    <div class="maintenance-note">
+                        <strong>Manutenção em aberto</strong>
+                        <p>{{ manutencao_aberta.descricao_defeito }}</p>
+                        <small>Desde {{ manutencao_aberta.registrada_em|date:"d/m/Y H:i" }}</small>
+                    </div>
+                {% endif %}
+            </div>
+            <aside class="qr-panel">
+                <h3>Identificação QR</h3>
+                {% if ferramenta.qr_code %}
+                    <img src="{{ ferramenta.qr_code.url }}" alt="QR Code da ferramenta {{ ferramenta.codigo_identificacao }}">
+                    <p>Leia o código para localizar este ativo no painel.</p>
+                {% else %}
+                    <p>QR Code indisponível para este cadastro.</p>
+                {% endif %}
+            </aside>
+        </section>
+        <section class="history-section">
+            <h3>Movimentações recentes</h3>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Colaborador</th><th>Setor</th><th>Retirada</th><th>Devolução</th><th>Retirada registrada por</th><th>Devolução registrada por</th></tr></thead>
+                    <tbody>
+                        {% for movimentacao in movimentacoes %}
+                            <tr>
+                                <td>{{ movimentacao.colaborador }}</td>
+                                <td>{{ movimentacao.setor_destino }}</td>
+                                <td>{{ movimentacao.data_retirada|date:"d/m/Y H:i" }}</td>
+                                <td>{% if movimentacao.data_devolucao %}{{ movimentacao.data_devolucao|date:"d/m/Y H:i" }}{% else %}Em aberto{% endif %}</td>
+                                <td>{% if movimentacao.registrado_por %}{{ movimentacao.registrado_por.get_full_name|default:movimentacao.registrado_por.get_username }}{% else %}Registro legado{% endif %}</td>
+                                <td>{% if movimentacao.devolvido_por %}{{ movimentacao.devolvido_por.get_full_name|default:movimentacao.devolvido_por.get_username }}{% else %}—{% endif %}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="empty-cell">Nenhuma movimentação registrada.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="history-section">
+            <h3>Histórico de manutenção</h3>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Defeito / motivo</th><th>Enviada em</th><th>Conclusão</th><th>Serviço realizado</th></tr></thead>
+                    <tbody>
+                        {% for manutencao in manutencoes %}
+                            <tr>
+                                <td>{{ manutencao.descricao_defeito }}</td>
+                                <td>{{ manutencao.registrada_em|date:"d/m/Y H:i" }}</td>
+                                <td>{% if manutencao.concluida_em %}{{ manutencao.concluida_em|date:"d/m/Y H:i" }}{% else %}Em aberto{% endif %}</td>
+                                <td>{{ manutencao.observacao_conclusao|default:"—" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="empty-cell">Nenhuma manutenção registrada.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <footer class="record-footer">
+            AssetTrack · Projeto demonstrativo independente, não oficial nem homologado pela CTG Brasil.
+        </footer>
+    </main>
+</body>
+</html>

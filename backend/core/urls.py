@@ -21,6 +21,8 @@ from django.conf.urls.static import static
 from equipamentos.views import (
     api_ferramentas,
     documentacao_view,
+    etiquetas_lote_view,
+    ficha_ferramenta_view,
     inicio_view,
     scanner_view,
 )
@@ -28,6 +30,12 @@ from equipamentos.views import (
 urlpatterns = [
     path('', inicio_view, name='inicio'),
     path('painel/', scanner_view, name='scanner'),
+    path('etiquetas/', etiquetas_lote_view, name='etiquetas_lote'),
+    path(
+        'ferramentas/<int:ferramenta_id>/ficha/',
+        ficha_ferramenta_view,
+        name='ficha_ferramenta',
+    ),
     path('documentacao/', documentacao_view, name='documentacao'),
     path('api/ferramentas/', api_ferramentas, name='api_ferramentas'),
     path('admin/', admin.site.urls),

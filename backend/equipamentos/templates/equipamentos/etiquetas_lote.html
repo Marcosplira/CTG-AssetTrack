@@ -1,0 +1,54 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Etiquetas em lote | CTG AssetTrack</title>
+    <link rel="stylesheet" href="{% static 'equipamentos/css/etiquetas_lote.css' %}?v=1">
+    <script src="{% static 'equipamentos/js/impressao.js' %}?v=1" defer></script>
+</head>
+<body>
+    <header class="toolbar">
+        <div>
+            <p class="eyebrow">CTG ASSETTRACK · IMPRESSÃO</p>
+            <h1>Etiquetas de identificação</h1>
+            <p>{{ total_etiquetas }} ativo{{ total_etiquetas|pluralize:"s" }} · até 10 etiquetas por folha A4</p>
+        </div>
+        <div class="toolbar-actions">
+            <a href="{% url 'scanner' %}">Voltar ao painel</a>
+            <button type="button" data-print>Imprimir etiquetas</button>
+        </div>
+    </header>
+    <main>
+        <p class="print-hint">Use papel A4, orientação retrato e escala de 100%. Faça uma impressão de teste antes de usar papel adesivo.</p>
+        {% for folha in folhas %}
+            <section class="print-sheet" aria-label="Folha {{ forloop.counter }}">
+                <div class="sheet-labels">
+                    {% for ferramenta in folha %}
+                        <article class="tool-label">
+                            {% if ferramenta.qr_code %}
+                                <img src="{{ ferramenta.qr_code.url }}" alt="QR Code de {{ ferramenta.codigo_identificacao }}">
+                            {% else %}
+                                <span class="qr-placeholder">QR indisponível</span>
+                            {% endif %}
+                            <div class="label-copy">
+                                <strong>CTG ASSETTRACK</strong>
+                                <h2>{{ ferramenta.nome }}</h2>
+                                <p><b>Código:</b> {{ ferramenta.codigo_identificacao }}</p>
+                                <p><b>Patrimônio:</b> {{ ferramenta.numero_patrimonio }}</p>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+                <span class="sheet-number">Folha {{ forloop.counter }} de {{ folhas|length }}</span>
+            </section>
+        {% empty %}
+            <section class="empty-state">
+                <h2>Nenhuma ferramenta cadastrada</h2>
+                <p>Cadastre os ativos no sistema para gerar as etiquetas.</p>
+            </section>
+        {% endfor %}
+    </main>
+</body>
+</html>

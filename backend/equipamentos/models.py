@@ -2,8 +2,10 @@ from io import BytesIO
 
 import qrcode
 
+from django.conf import settings
 from django.core.files import File
 from django.db import models
+from django.db.models import Q
 from django.utils.text import slugify
 
 
@@ -82,6 +84,72 @@ class Movimentacao(models.Model):
     data_retirada = models.DateTimeField(auto_now_add=True, verbose_name="Data/Hora de Retirada")
     data_devolucao = models.DateTimeField(blank=True, null=True, verbose_name="Data/Hora de Devolução")
     observacao = models.TextField(blank=True, null=True, verbose_name="Observações")
+    registrado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name='movimentacoes_registradas',
+        verbose_name="Registrado por",
+    )
+    devolvido_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name='movimentacoes_devolvidas',
+        verbose_name="Devolvido por",
+    )
 
     def __str__(self):
         return f"{self.ferramenta.nome} - {self.colaborador}"
+
+
+class Manutencao(models.Model):
+    ferramenta = models.ForeignKey(
+        Ferramenta,
+        on_delete=models.CASCADE,
+        related_name='manutencoes',
+    )
+    descricao_defeito = models.TextField(max_length=500, verbose_name="Defeito ou motivo")
+    registrada_em = models.DateTimeField(auto_now_add=True, verbose_name="Enviada para manutenção em")
+    registrada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name='manutencoes_registradas',
+        verbose_name="Registrada por",
+    )
+    concluida_em = models.DateTimeField(
+        blank=True,
+        null=True,
+        verbose_name="Concluída em",
+    )
+    liberada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name='manutencoes_liberadas',
+        verbose_name="Liberada por",
+    )
+    observacao_conclusao = models.TextField(
+        blank=True,
+        verbose_name="Serviço realizado",
+    )
+
+    class Meta:
+        ordering = ('-registrada_em',)
+        constraints = [
+            models.UniqueConstraint(
+                fields=('ferramenta',),
+                condition=Q(concluida_em__isnull=True),
+                name='uniq_open_maintenance_tool',
+            ),
+        ]
+
+    def __str__(self):
+        if self.registrada_em:
+            return f"{self.ferramenta.codigo_identificacao} - {self.registrada_em:%d/%m/%Y}"
+        return f"{self.ferramenta.codigo_identificacao} - Nova manutenção"
