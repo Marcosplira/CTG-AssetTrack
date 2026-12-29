@@ -1,128 +1,508 @@
+
 {% load static %}
-<!doctype html>
-<html lang="pt-br">
+
+<!DOCTYPE html>
+<html lang="pt-BR">
 
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0b243c">
-    <meta name="description"
-        content="Apresentação do CTG AssetTrack, protótipo demonstrativo para controle e rastreabilidade de ferramentas.">
+
+    <meta
+        name="description"
+        content="CTG AssetTrack: protótipo demonstrativo para controle, gestão e rastreabilidade de ferramentas e ativos."
+    >
+
     <title>CTG AssetTrack | Controle de ativos</title>
-    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}?v=6">
-    <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
-    <script src="{% static 'equipamentos/js/portal.js' %}?v=1" defer></script>
+
+    <!-- Estilos -->
+    <link
+        rel="stylesheet"
+        href="{% static 'equipamentos/css/portal.css' %}?v=8"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'equipamentos/css/assistente.css' %}?v=5"
+    >
+
+    <!-- JavaScript -->
+    <script
+        src="{% static 'equipamentos/js/portal.js' %}?v=1"
+        defer
+    ></script>
 </head>
 
 <body>
+
+    <!-- CABEÇALHO -->
     <header class="portal-header">
-        <a class="portal-brand" href="{% url 'inicio' %}" aria-label="CTG AssetTrack - página inicial">
-            <span class="portal-brand-mark"><img src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}" alt=""
-                    width="42" height="42"></span>
-            <span><strong>AssetTrack</strong><small>CONTROLE DE ATIVOS</small></span>
+
+        <a
+            class="portal-brand"
+            href="{% url 'inicio' %}"
+            aria-label="CTG AssetTrack - página inicial"
+        >
+
+            <span class="portal-brand-mark">
+                <img
+                    src="{% static 'equipamentos/images/ctg-brasil-emblema.jpg' %}"
+                    alt=""
+                    width="48"
+                    height="48"
+                >
+            </span>
+
+            <span>
+                <strong>AssetTrack</strong>
+                <small>CONTROLE DE ATIVOS</small>
+            </span>
+
         </a>
-        <nav class="portal-nav" aria-label="Navegação principal">
-            <a href="{% url 'inicio' %}" aria-current="page">Início</a>
-            <a href="#recursos">Recursos</a>
-            <a href="{% url 'documentacao' %}">Documentação</a>
+
+        <!-- NAVEGAÇÃO -->
+        <nav
+            class="portal-nav"
+            aria-label="Navegação principal"
+        >
+
+            <a
+                href="{% url 'inicio' %}"
+                aria-current="page"
+            >
+                Início
+            </a>
+
+            <a href="#recursos">
+                Recursos
+            </a>
+
+            <a href="{% url 'documentacao' %}">
+                Documentação
+            </a>
+
         </nav>
+
     </header>
 
+
     <main>
-        <section class="portal-hero">
+
+        <!-- APRESENTAÇÃO PRINCIPAL -->
+        <section
+            class="portal-hero"
+            aria-labelledby="hero-title"
+        >
+
             <div class="portal-hero-content">
-                <p class="portal-eyebrow">PROTÓTIPO DEMONSTRATIVO · GESTÃO DE ALMOXARIFADO</p>
-                <h1>Mais controle.<br>Mais rastreabilidade.</h1>
-                <p class="portal-lead">
-                    Uma experiência simples para acompanhar ferramentas, registrar movimentações
-                    e encontrar ativos com apoio de QR Code.
+
+                <p class="portal-eyebrow">
+                    PROTÓTIPO DEMONSTRATIVO · GESTÃO DE ALMOXARIFADO
                 </p>
+
+                <h1 id="hero-title">
+                    Mais controle.<br>
+                    Mais rastreabilidade.
+                </h1>
+
+                <p class="portal-lead">
+                    Uma experiência simples para acompanhar ferramentas,
+                    registrar movimentações e encontrar ativos com
+                    apoio de QR Code.
+                </p>
+
                 <div class="portal-actions">
-                    <a class="portal-button portal-button-yellow" href="/admin/login/?next={% url 'scanner' %}">Acessar
-                        painel</a>
+
+                    <a
+                        class="portal-button portal-button-yellow"
+                        href="{% url 'scanner' %}"
+                    >
+                        Acessar painel
+                    </a>
+
                 </div>
+
             </div>
-            <div class="hero-showcase" aria-label="Prévia demonstrativa do sistema">
-                <div class="showcase-bar"><span></span><span></span><span></span><small>PAINEL DE ATIVOS</small></div>
+
+
+            <!-- PRÉVIA DO SISTEMA -->
+            <div
+                class="hero-showcase"
+                aria-label="Prévia demonstrativa do sistema"
+            >
+
+                <div class="showcase-bar">
+
+                    <span></span>
+                    <span></span>
+                    <span></span>
+
+                    <small>PAINEL DE ATIVOS</small>
+
+                </div>
+
+
                 <div class="showcase-content">
-                    <div class="showcase-title"><span>Acesso rápido</span><span class="showcase-live"><i></i> AMBIENTE
-                            DEMONSTRATIVO</span></div>
-                    <div class="showcase-metrics">
-                        <div><small>INVENTÁRIO</small><strong>QR</strong><span>Identificação rápida</span></div>
-                        <div><small>MOVIMENTAÇÃO</small><strong>↔</strong><span>Histórico rastreável</span></div>
-                        <div><small>CONSULTA</small><strong>CSV</strong><span>Relatórios exportáveis</span></div>
+
+                    <!-- TÍTULO DO PAINEL -->
+                    <div class="showcase-title">
+
+                        <span>Acesso rápido</span>
+
+                        <span class="showcase-live">
+                            <i aria-hidden="true"></i>
+                            AMBIENTE DEMONSTRATIVO
+                        </span>
+
                     </div>
-                    <form action="/painel/" method="GET" style="display: flex; gap: 8px;">
-                        <input type="text" name="codigo" placeholder="Digite um código, ex: FUR-01" required>
-                        <button type="submit">Localizar</button>
+
+
+                    <!-- INDICADORES -->
+                    <div class="showcase-metrics">
+
+                        <div>
+                            <small>INVENTÁRIO</small>
+                            <strong>QR</strong>
+                            <span>Identificação rápida</span>
+                        </div>
+
+                        <div>
+                            <small>MOVIMENTAÇÃO</small>
+                            <strong>↔</strong>
+                            <span>Histórico rastreável</span>
+                        </div>
+
+                        <div>
+                            <small>CONSULTA</small>
+                            <strong>CSV</strong>
+                            <span>Relatórios exportáveis</span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- PESQUISA DE FERRAMENTAS -->
+                    <form
+                        class="showcase-search"
+                        action="{% url 'scanner' %}"
+                        method="get"
+                        role="search"
+                    >
+
+                        <label
+                            class="showcase-search-label"
+                            for="codigo-ferramenta"
+                        >
+                            Localizar ferramenta
+                        </label>
+
+                        <div class="showcase-search-group">
+
+                            <input
+                                id="codigo-ferramenta"
+                                type="search"
+                                name="codigo"
+                                placeholder="Ex.: FUR-01"
+                                maxlength="100"
+                                autocomplete="off"
+                                required
+                            >
+
+                            <button
+                                class="showcase-search-button"
+                                type="submit"
+                            >
+                                Localizar
+                            </button>
+
+                        </div>
+
                     </form>
-                    <a class="showcase-row" href="{% url 'scanner' %}#inventario"><span
-                            class="showcase-dot"></span><span>Cadastro e consulta de
-                            ferramentas</span><b>Inventário</b></a>
-                    <a class="showcase-row" href="{% url 'scanner' %}#reader"><span
-                            class="showcase-dot showcase-dot-gold"></span><span>Retirada e devolução
-                            registradas</span><b>Movimentação</b></a>
-                    <a class="showcase-row" href="{% url 'scanner' %}#inventario"><span
-                            class="showcase-dot showcase-dot-blue"></span><span>Busca, filtros e
-                            indicadores</span><b>Painel</b></a>
-                    <div class="showcase-system-status"><i aria-hidden="true"></i> Aplicação demonstrativa disponível ·
-                        acesso ao inventário protegido por login</div>
+
+
+                    <!-- ACESSOS RÁPIDOS -->
+                    <nav
+                        class="showcase-quick-links"
+                        aria-label="Acessos rápidos"
+                    >
+
+                        <a
+                            class="showcase-row"
+                            href="{% url 'scanner' %}#inventario"
+                        >
+
+                            <span
+                                class="showcase-dot"
+                                aria-hidden="true"
+                            ></span>
+
+                            <span>
+                                Cadastro e consulta de ferramentas
+                            </span>
+
+                            <b>Inventário</b>
+
+                        </a>
+
+
+                        <a
+                            class="showcase-row"
+                            href="{% url 'scanner' %}#reader"
+                        >
+
+                            <span
+                                class="showcase-dot showcase-dot-gold"
+                                aria-hidden="true"
+                            ></span>
+
+                            <span>
+                                Retirada e devolução registradas
+                            </span>
+
+                            <b>Movimentação</b>
+
+                        </a>
+
+
+                        <a
+                            class="showcase-row"
+                            href="{% url 'scanner' %}#inventario"
+                        >
+
+                            <span
+                                class="showcase-dot showcase-dot-blue"
+                                aria-hidden="true"
+                            ></span>
+
+                            <span>
+                                Busca, filtros e indicadores
+                            </span>
+
+                            <b>Painel</b>
+
+                        </a>
+
+                    </nav>
+
+
+                    <!-- STATUS DO SISTEMA -->
+                    <div class="showcase-system-status">
+
+                        <i aria-hidden="true"></i>
+
+                        Aplicação demonstrativa disponível ·
+                        acesso ao inventário protegido por login
+
+                    </div>
+
                 </div>
-                <div class="showcase-caption">Prévia ilustrativa da aplicação — os dados do inventário exigem
-                    autenticação.</div>
+
+
+                <div class="showcase-caption">
+                    Prévia ilustrativa da aplicação.
+                    Os dados do inventário exigem autenticação.
+                </div>
+
             </div>
+
         </section>
 
-        <section class="portal-section" id="recursos">
+
+        <!-- SEÇÃO DE RECURSOS -->
+        <section
+            class="portal-section"
+            id="recursos"
+            aria-labelledby="recursos-title"
+        >
+
             <div class="section-heading">
-                <p class="portal-eyebrow portal-eyebrow-accent">PROJETO</p>
-                <h2>Operação clara do cadastro ao retorno</h2>
-                <p>Uma base demonstrativa que reúne as etapas mais frequentes do controle de ferramentas.</p>
+
+                <p class="portal-eyebrow portal-eyebrow-accent">
+                    PROJETO
+                </p>
+
+                <h2 id="recursos-title">
+                    Operação clara do cadastro ao retorno
+                </h2>
+
+                <p>
+                    Uma base demonstrativa que reúne as etapas
+                    mais frequentes do controle de ferramentas.
+                </p>
+
             </div>
+
+
+            <!-- CARDS DE FUNCIONALIDADES -->
             <div class="feature-grid">
-                <article class="feature-card"><span class="feature-icon" aria-hidden="true">⌕</span>
+
+                <article class="feature-card">
+
+                    <span
+                        class="feature-icon"
+                        aria-hidden="true"
+                    >
+                        ⌕
+                    </span>
+
                     <h3>Localize em segundos</h3>
-                    <p>Pesquise por código, ferramenta, patrimônio, localização ou responsável e refine por situação e
-                        categoria.</p>
+
+                    <p>
+                        Pesquise por código, ferramenta, patrimônio,
+                        localização ou responsável e refine por
+                        situação e categoria.
+                    </p>
+
                 </article>
-                <article class="feature-card"><span class="feature-icon" aria-hidden="true">▦</span>
+
+
+                <article class="feature-card">
+
+                    <span
+                        class="feature-icon"
+                        aria-hidden="true"
+                    >
+                        ▦
+                    </span>
+
                     <h3>Identifique por QR Code</h3>
-                    <p>Leia a etiqueta com a câmera ou digite o código. A busca manual continua disponível como
-                        alternativa.</p>
+
+                    <p>
+                        Leia a etiqueta com a câmera ou digite
+                        o código. A busca manual continua
+                        disponível como alternativa.
+                    </p>
+
                 </article>
-                <article class="feature-card"><span class="feature-icon" aria-hidden="true">↔</span>
+
+
+                <article class="feature-card">
+
+                    <span
+                        class="feature-icon"
+                        aria-hidden="true"
+                    >
+                        ↔
+                    </span>
+
                     <h3>Registre cada movimento</h3>
-                    <p>Controle retiradas e devoluções com responsável, setor e histórico de movimentações.</p>
+
+                    <p>
+                        Controle retiradas e devoluções com
+                        responsável, setor e histórico de
+                        movimentações.
+                    </p>
+
                 </article>
-                <article class="feature-card"><span class="feature-icon" aria-hidden="true">▤</span>
+
+
+                <article class="feature-card">
+
+                    <span
+                        class="feature-icon"
+                        aria-hidden="true"
+                    >
+                        ▤
+                    </span>
+
                     <h3>Acompanhe e exporte</h3>
-                    <p>Visualize indicadores e baixe os resultados do inventário em arquivo CSV.</p>
+
+                    <p>
+                        Visualize indicadores e baixe os
+                        resultados do inventário em arquivo CSV.
+                    </p>
+
                 </article>
+
             </div>
+
         </section>
 
     </main>
 
-    <footer class="portal-footer">
-        <a class="portal-brand portal-brand-footer" href="{% url 'inicio' %}" aria-label="CTG AssetTrack, início">
-            <img class="portal-footer-logo"
-                src="{% static 'equipamentos/images/ctg-brasil-logo-horizontal-white.png' %}" alt="CTG Brasil"
-                width="112" height="66">
-            <span><strong>AssetTrack</strong><small>PROJETO DEMONSTRATIVO INDEPENDENTE</small></span>
-        </a>
-        <p>Não é um sistema oficial nem homologado pela CTG Brasil. O uso de marca, dados ou infraestrutura corporativa
-            depende de autorização.</p>
-        <div class="portal-footer-links">
-            <a href="{% url 'documentacao' %}">Documentação</a>
-            <a href="https://www.ctgbr.com.br/relatorioanual2025/" target="_blank" rel="noopener noreferrer">Site CTG
-                Brasil <span aria-hidden="true">↗</span></a>
-            <a href="https://www.instagram.com/ctgbrasil/" target="_blank" rel="noopener noreferrer">Instagram <span
-                    aria-hidden="true">↗</span></a>
-        </div>
-    </footer>
-    <button class="scroll-to-top" type="button" data-scroll-top aria-label="Voltar ao topo" title="Voltar ao topo"
-        hidden>↑</button>
-    {% include "equipamentos/componentes/assistente.html" %}
-</body>
 
+    <!-- RODAPÉ -->
+    <footer class="portal-footer">
+
+        <a
+            class="portal-brand portal-brand-footer"
+            href="{% url 'inicio' %}"
+            aria-label="CTG AssetTrack, início"
+        >
+
+            <img
+                class="portal-footer-logo"
+                src="{% static 'equipamentos/images/ctg-brasil-logo-horizontal-white.png' %}"
+                alt="CTG Brasil"
+                width="112"
+                height="66"
+                loading="lazy"
+            >
+
+            <span>
+                <strong>AssetTrack</strong>
+                <small>PROJETO DEMONSTRATIVO INDEPENDENTE</small>
+            </span>
+
+        </a>
+
+
+        <p>
+            Não é um sistema oficial nem homologado pela CTG Brasil.
+            O uso de marca, dados ou infraestrutura corporativa
+            depende de autorização.
+        </p>
+
+
+        <!-- LINKS EXTERNOS -->
+        <nav
+            class="portal-footer-links"
+            aria-label="Links institucionais"
+        >
+
+            <a href="{% url 'documentacao' %}">
+                Documentação
+            </a>
+
+            <a
+                href="https://www.ctgbr.com.br/relatorioanual2025/"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Site CTG Brasil
+                <span aria-hidden="true">↗</span>
+            </a>
+
+            <a
+                href="https://www.instagram.com/ctgbrasil/"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Instagram
+                <span aria-hidden="true">↗</span>
+            </a>
+
+        </nav>
+
+    </footer>
+
+
+    <!-- BOTÃO VOLTAR AO TOPO -->
+    <button
+        class="scroll-to-top"
+        type="button"
+        data-scroll-top
+        aria-label="Voltar ao topo"
+        title="Voltar ao topo"
+        hidden
+    >
+        ↑
+    </button>
+
+
+    <!-- ASSISTENTE VIRTUAL -->
+    {% include "equipamentos/componentes/assistente.html" %}
+
+</body>
 </html>

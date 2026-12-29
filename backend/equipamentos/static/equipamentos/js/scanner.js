@@ -149,4 +149,6 @@
             categorySelect.addEventListener('change', submitFilters);
         }
     }
+    
 })();
+
