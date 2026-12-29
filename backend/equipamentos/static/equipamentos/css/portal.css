@@ -1,11 +1,13 @@
+
 /* ==========================================================
    CTG ASSETTRACK
    PORTAL.CSS
-   Pagina inicial - Layout profissional
+   Página inicial - Layout profissional
    ========================================================== */
 
+
 /* ==========================================================
-   1. CONFIGURACOES GERAIS
+   1. CONFIGURAÇÕES GERAIS
    ========================================================== */
 
 :root {
@@ -78,8 +80,9 @@ input {
     outline-offset: 3px;
 }
 
+
 /* ==========================================================
-   2. CABECALHO
+   2. CABEÇALHO
    ========================================================== */
 
 .portal-header {
@@ -185,6 +188,7 @@ input {
     color: var(--yellow);
 }
 
+
 /* ==========================================================
    3. HERO PRINCIPAL
    ========================================================== */
@@ -273,6 +277,8 @@ main {
     align-items: center;
     justify-content: center;
 
+    gap: 8px;
+
     padding: 13px 24px;
 
     border: none;
@@ -304,6 +310,36 @@ main {
     color: #0b243c;
     background: var(--yellow-hover);
 }
+
+/* LINK CONHECER RECURSOS */
+
+.hero-secondary-link {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 13px 10px;
+
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 650;
+
+    text-decoration: none;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.hero-secondary-link:hover {
+    color: var(--yellow);
+    text-decoration: underline;
+
+    transform: translateY(-2px);
+}
+
 
 /* ==========================================================
    4. PAINEL DEMONSTRATIVO
@@ -453,6 +489,7 @@ main {
     line-height: 1.5;
 }
 
+
 /* ==========================================================
    5. PESQUISA
    ========================================================== */
@@ -542,8 +579,9 @@ main {
     transform: translateY(-1px);
 }
 
+
 /* ==========================================================
-   6. LINHAS DE ACESSO RAPIDO
+   6. LINHAS DE ACESSO RÁPIDO
    ========================================================== */
 
 .showcase-row {
@@ -636,6 +674,7 @@ main {
     font-size: 12px;
 }
 
+
 /* ==========================================================
    7. RECURSOS
    ========================================================== */
@@ -659,6 +698,7 @@ main {
 
 .portal-eyebrow-accent {
     margin-bottom: 10px;
+
     color: var(--blue);
 }
 
@@ -708,6 +748,7 @@ main {
 
 .feature-card:hover {
     transform: translateY(-3px);
+
     box-shadow: var(--shadow-hover);
 }
 
@@ -746,8 +787,68 @@ main {
     line-height: 1.7;
 }
 
+
 /* ==========================================================
-   8. RODAPE
+   8. CHAMADA PARA ACESSAR O PAINEL
+   ========================================================== */
+
+.portal-cta {
+    display: flex;
+
+    width: 100%;
+    max-width: 1280px;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 32px;
+
+    margin: 0 auto;
+    padding: 65px 32px;
+
+    color: #ffffff;
+}
+
+.portal-cta > div {
+    flex: 1;
+
+    min-width: 0;
+}
+
+.portal-cta .portal-eyebrow {
+    margin-bottom: 14px;
+}
+
+.portal-cta h2 {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 800;
+
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+}
+
+.portal-cta p:not(.portal-eyebrow) {
+    max-width: 650px;
+
+    margin: 16px 0 0;
+
+    color: #e1edf5;
+
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.portal-cta .portal-button {
+    flex: 0 0 auto;
+}
+
+
+/* ==========================================================
+   9. RODAPÉ
    ========================================================== */
 
 .portal-footer {
@@ -820,22 +921,64 @@ main {
     text-decoration: underline;
 }
 
+/* RODAPÉ INFERIOR */
+
+.portal-footer-bottom {
+    display: flex;
+
+    grid-column: 1 / -1;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    width: 100%;
+
+    padding-top: 20px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+
+    color: #b6c9d9;
+
+    font-size: 13px;
+}
+
+.portal-footer-bottom a {
+    color: var(--yellow);
+
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: color 0.2s ease;
+}
+
+.portal-footer-bottom a:hover {
+    color: #ffffff;
+
+    text-decoration: underline;
+}
+
+
 /* ==========================================================
-   9. VOLTAR AO TOPO
+   10. BOTÃO VOLTAR AO TOPO
    ========================================================== */
 
-.scroll-to-top {
+.scroll-top-button {
     position: fixed;
 
     right: 24px;
     bottom: 90px;
 
-    z-index: 30;
+    z-index: 1000;
 
     display: grid;
 
-    width: 44px;
-    height: 44px;
+    width: 48px;
+    height: 48px;
 
     place-items: center;
 
@@ -845,20 +988,31 @@ main {
     color: #ffffff;
     background: var(--blue);
 
-    font-size: 22px;
+    font-size: 25px;
     font-weight: 800;
 
     cursor: pointer;
 
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.20);
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
 }
 
-.scroll-to-top[hidden] {
+.scroll-top-button:hover {
+    background: var(--blue-hover);
+
+    transform: translateY(-3px);
+}
+
+.scroll-top-button[hidden] {
     display: none;
 }
 
+
 /* ==========================================================
-   10. RESPONSIVIDADE
+   11. RESPONSIVIDADE - TABLETS
    ========================================================== */
 
 @media (max-width: 1050px) {
@@ -888,6 +1042,10 @@ main {
             repeat(2, minmax(0, 1fr));
     }
 
+    .portal-cta {
+        padding: 55px 24px;
+    }
+
     .portal-footer {
         grid-template-columns: 1fr 1fr;
 
@@ -898,6 +1056,11 @@ main {
         grid-column: 1 / -1;
     }
 }
+
+
+/* ==========================================================
+   12. RESPONSIVIDADE - CELULARES
+   ========================================================== */
 
 @media (max-width: 600px) {
 
@@ -942,12 +1105,17 @@ main {
         font-size: 16px;
     }
 
+    .portal-actions {
+        align-items: flex-start;
+    }
+
     .showcase-content {
         padding: 16px;
     }
 
     .showcase-title {
         align-items: flex-start;
+
         flex-direction: column;
     }
 
@@ -1000,6 +1168,24 @@ main {
         padding: 22px;
     }
 
+    /* CHAMADA PARA O PAINEL */
+
+    .portal-cta {
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 24px;
+
+        padding: 45px 18px;
+    }
+
+    .portal-cta .portal-button {
+        width: 100%;
+    }
+
+    /* RODAPÉ */
+
     .portal-footer {
         grid-template-columns: 1fr;
 
@@ -1012,14 +1198,23 @@ main {
         grid-column: auto;
     }
 
-    .scroll-to-top {
+    .portal-footer-bottom {
+        flex-direction: column;
+
+        align-items: flex-start;
+    }
+
+    /* BOTÃO VOLTAR AO TOPO */
+
+    .scroll-top-button {
         right: 16px;
         bottom: 90px;
     }
 }
 
+
 /* ==========================================================
-   11. ACESSIBILIDADE
+   13. ACESSIBILIDADE
    ========================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1028,21 +1223,8 @@ main {
     *::before,
     *::after {
         scroll-behavior: auto !important;
+
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }
-}
-
-/* LINK SECUNDÁRIO DO HERO */
-
-.hero-secondary-link {
-    color: #ffffff;
-    font-weight: 600;
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.hero-secondary-link:hover {
-    color: #ffd43b;
-    text-decoration: underline;
 }
