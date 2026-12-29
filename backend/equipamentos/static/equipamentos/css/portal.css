@@ -788,67 +788,9 @@ main {
 }
 
 
-/* ==========================================================
-   8. CHAMADA PARA ACESSAR O PAINEL
-   ========================================================== */
-
-.portal-cta {
-    display: flex;
-
-    width: 100%;
-    max-width: 1280px;
-
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 32px;
-
-    margin: 0 auto;
-    padding: 65px 32px;
-
-    color: #ffffff;
-}
-
-.portal-cta > div {
-    flex: 1;
-
-    min-width: 0;
-}
-
-.portal-cta .portal-eyebrow {
-    margin-bottom: 14px;
-}
-
-.portal-cta h2 {
-    margin: 0;
-
-    color: #ffffff;
-
-    font-size: clamp(28px, 3vw, 38px);
-    font-weight: 800;
-
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-}
-
-.portal-cta p:not(.portal-eyebrow) {
-    max-width: 650px;
-
-    margin: 16px 0 0;
-
-    color: #e1edf5;
-
-    font-size: 16px;
-    line-height: 1.7;
-}
-
-.portal-cta .portal-button {
-    flex: 0 0 auto;
-}
-
 
 /* ==========================================================
-   9. RODAPÉ
+   8. RODAPÉ
    ========================================================== */
 
 .portal-footer {
@@ -964,7 +906,7 @@ main {
 
 
 /* ==========================================================
-   10. BOTÃO VOLTAR AO TOPO
+   9. BOTÃO VOLTAR AO TOPO
    ========================================================== */
 
 .scroll-top-button {
@@ -1012,7 +954,7 @@ main {
 
 
 /* ==========================================================
-   11. RESPONSIVIDADE - TABLETS
+   10. RESPONSIVIDADE - TABLETS
    ========================================================== */
 
 @media (max-width: 1050px) {
@@ -1059,7 +1001,7 @@ main {
 
 
 /* ==========================================================
-   12. RESPONSIVIDADE - CELULARES
+   11. RESPONSIVIDADE - CELULARES
    ========================================================== */
 
 @media (max-width: 600px) {
@@ -1214,7 +1156,7 @@ main {
 
 
 /* ==========================================================
-   13. ACESSIBILIDADE
+   12. ACESSIBILIDADE
    ========================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1227,4 +1169,46 @@ main {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }
+}
+
+
+/* BOTÃO SECUNDÁRIO - CONHECER RECURSOS */
+
+.hero-secondary-link {
+    display: inline-flex;
+
+    min-height: 50px;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 13px 22px;
+
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 10px;
+
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.10);
+
+    font-size: 15px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.hero-secondary-link:hover {
+    color: var(--navy-deep);
+    background: #ffffff;
+
+    border-color: #ffffff;
+
+    text-decoration: none;
+
+    transform: translateY(-2px);
 }
