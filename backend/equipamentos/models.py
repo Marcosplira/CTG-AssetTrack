@@ -1,8 +1,11 @@
+from io import BytesIO
+
+import qrcode
+
+from django.core.files import File
 from django.db import models
 from django.utils.text import slugify
-import qrcode
-from io import BytesIO
-from django.core.files import File
+
 
 class Ferramenta(models.Model):
     SITUACAO_CHOICES = [
@@ -20,7 +23,12 @@ class Ferramenta(models.Model):
     estado_conservacao = models.CharField(max_length=50, verbose_name="Estado de Conservação")
     localizacao = models.CharField(max_length=100, verbose_name="Localização / Setor")
     responsavel = models.CharField(max_length=100, blank=True, null=True, verbose_name="Responsável Atual")
-    situacao = models.CharField(max_length=20, choices=SITUACAO_CHOICES, default='DISPONIVEL', verbose_name="Situação")
+    situacao = models.CharField(
+        max_length=20,
+        choices=SITUACAO_CHOICES,
+        default='DISPONIVEL',
+        verbose_name="Situação",
+    )
     qr_code = models.ImageField(upload_to='qrcodes/', blank=True, null=True, verbose_name="QR Code")
 
     def __str__(self):
@@ -64,7 +72,11 @@ class Ferramenta(models.Model):
 
 
 class Movimentacao(models.Model):
-    ferramenta = models.ForeignKey(Ferramenta, on_delete=models.CASCADE, related_name='movimentacoes')
+    ferramenta = models.ForeignKey(
+        Ferramenta,
+        on_delete=models.CASCADE,
+        related_name='movimentacoes',
+    )
     colaborador = models.CharField(max_length=100, verbose_name="Colaborador que Retirou")
     setor_destino = models.CharField(max_length=100, verbose_name="Setor CTG Brasil")
     data_retirada = models.DateTimeField(auto_now_add=True, verbose_name="Data/Hora de Retirada")

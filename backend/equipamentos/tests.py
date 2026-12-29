@@ -99,9 +99,10 @@ class ScannerViewTests(AssetTrackTestCase):
         self.assertIn(",'=1+1,", response.content.decode('utf-8-sig'))
 
     def test_api_requires_bearer_token(self):
+        client = Client()
         with self.settings(ASSETTRACK_API_TOKEN='token-de-teste'):
-            unauthorized = self.client.get('/api/ferramentas/')
-            authorized = self.client.get(
+            unauthorized = client.get('/api/ferramentas/')
+            authorized = client.get(
                 '/api/ferramentas/',
                 HTTP_AUTHORIZATION='Bearer token-de-teste',
             )

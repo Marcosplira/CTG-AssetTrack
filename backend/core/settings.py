@@ -35,6 +35,10 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 ASSETTRACK_API_TOKEN = os.environ.get('ASSETTRACK_API_TOKEN', '')
 LOGIN_URL = '/admin/login/'
+if not DEBUG and len(SECRET_KEY) < 50:
+    raise ImproperlyConfigured('DJANGO_SECRET_KEY deve ter pelo menos 50 caracteres em produção.')
+if not DEBUG and len(ASSETTRACK_API_TOKEN) < 32:
+    raise ImproperlyConfigured('ASSETTRACK_API_TOKEN deve ter pelo menos 32 caracteres em produção.')
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = not DEBUG

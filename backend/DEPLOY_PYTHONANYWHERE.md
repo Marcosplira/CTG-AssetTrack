@@ -10,6 +10,14 @@ Este documento é um roteiro de implantação manual; o projeto **não está pub
 - Decida onde os dados serão armazenados e como os backups serão realizados e testados.
 - Para ambiente multiusuário ou produção, prefira PostgreSQL gerenciado. O projeto também suporta SQLite, mas esse modo é mais apropriado para demonstração de baixo volume.
 
+Gere valores independentes em um console privado:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+```
+
+Use uma saída para a chave Django e outra para o token da API.
+
 ## 1. Criar o ambiente
 
 No painel PythonAnywhere, crie uma aplicação Web com a versão de Python compatível com a aplicação (Python 3.12 ou superior). Crie um virtualenv no mesmo runtime e instale as dependências:
@@ -75,7 +83,7 @@ Crie a pasta `media` se necessário e confirme que o usuário da aplicação con
 
 1. Ative HTTPS na aba **Web** do PythonAnywhere e recarregue a aplicação.
 2. Confira se o host está em `DJANGO_ALLOWED_HOSTS` e a origem HTTPS em `DJANGO_CSRF_TRUSTED_ORIGINS`.
-3. Leia os avisos do comando `check --deploy`; não ignore avisos sem compreender o impacto.
+3. Leia os avisos do comando `check --deploy`; não ignore avisos sem compreender o impacto. Em particular, `security.W005` e `security.W021` tratam de HSTS para subdomínios e preload. Só habilite essas opções depois de confirmar que todos os subdomínios relevantes usam HTTPS e que a política de preload é apropriada ao domínio.
 4. Entre em `/admin/`, crie contas nominais para operadores e conceda apenas as permissões necessárias.
 5. Verifique o painel, uma consulta, o leitor QR (com câmera autorizada), uma retirada e devolução de teste e a API com o token.
 6. Configure backups fora do diretório temporário, teste a restauração e documente quem pode acessar os dados.

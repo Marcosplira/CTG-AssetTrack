@@ -105,7 +105,7 @@ docker-compose.yml            Desenvolvimento com PostgreSQL
 - A tela de operação exige autenticação Django; o acesso inicial e a administração usam `/admin/`.
 - A API `GET /api/ferramentas/` exige `Authorization: Bearer <token>`. O token vem de `ASSETTRACK_API_TOKEN`.
 - A resposta da API contém dados de inventário e responsável. Use HTTPS, controle a distribuição do token e confirme autorização antes de integrar ou publicar esses dados.
-- `DJANGO_DEBUG=false`, uma chave secreta exclusiva e `DJANGO_ALLOWED_HOSTS` adequado são obrigatórios em produção. As configurações seguras de cookies e redirecionamento HTTPS são ativadas nesse modo.
+- `DJANGO_DEBUG=false`, uma chave secreta exclusiva (mínimo de 50 caracteres), um token da API (mínimo de 32 caracteres) e `DJANGO_ALLOWED_HOSTS` adequado são obrigatórios em produção. As configurações seguras de cookies e redirecionamento HTTPS são ativadas nesse modo.
 - SQLite é prático para desenvolvimento e demonstração. Para uso simultâneo ou produção, prefira banco gerenciado PostgreSQL, backups testados e revisão das permissões e políticas internas.
 - Não há integração com sistemas corporativos, serviço de identidade, monitoramento ou backup automático neste repositório.
 
