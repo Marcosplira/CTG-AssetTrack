@@ -15,6 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.contrib.auth.views import LogoutView
 from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
@@ -37,6 +38,7 @@ urlpatterns = [
         name='ficha_ferramenta',
     ),
     path('documentacao/', documentacao_view, name='documentacao'),
+    path('sair/', LogoutView.as_view(next_page='inicio'), name='logout'),
     path('api/ferramentas/', api_ferramentas, name='api_ferramentas'),
     path('admin/', admin.site.urls),
 ]

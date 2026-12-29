@@ -7,8 +7,9 @@
     <meta name="theme-color" content="#0b243c">
     <meta name="description" content="Documentação funcional e técnica do protótipo CTG AssetTrack.">
     <title>Documentação | CTG AssetTrack</title>
-    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}?v=6">
     <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
+    <script src="{% static 'equipamentos/js/portal.js' %}?v=1" defer></script>
 </head>
 <body>
     <header class="portal-header">
@@ -20,7 +21,6 @@
             <a href="{% url 'inicio' %}">Início</a>
             <a href="{% url 'inicio' %}#recursos">Recursos</a>
             <a href="{% url 'documentacao' %}" aria-current="page">Documentação</a>
-            <a class="portal-nav-cta" href="/admin/login/?next={% url 'scanner' %}">Acessar sistema</a>
         </nav>
     </header>
 
@@ -60,10 +60,10 @@
                     <li>Cadastro e edição de ferramentas pelo Django Admin.</li>
                     <li>Geração automática e atualização de QR Code quando os dados de identificação mudam.</li>
                     <li>Pesquisa por código, nome, patrimônio, localização e responsável.</li>
-                    <li>Filtros por categoria e situação, paginação e exportação CSV protegida contra fórmulas.</li>
-                    <li>Indicadores agregados do inventário, filtro rápido de situação na página atual e histórico recente de movimentações.</li>
-                    <li>Retirada e devolução com validação de situação e atualização transacional.</li>
-                    <li>Impressão de etiqueta QR para o ativo selecionado, em formato compacto de 80 × 50 mm.</li>
+                    <li>Busca automática por texto, pílulas de situação, filtro por categoria e paginação do inventário completo.</li>
+                    <li>Indicadores agregados, histórico de auditoria de retiradas/devoluções e alertas de manutenção.</li>
+                    <li>Retirada, devolução e manutenção com validação de estado, operador registrado e atualização transacional.</li>
+                    <li>Impressão individual de etiqueta QR, folhas A4 em lote e ficha imprimível do ativo.</li>
                     <li>Endpoint JSON de inventário com autenticação por token Bearer.</li>
                     <li>Assistente local de perguntas frequentes, sem consulta ao inventário ou envio externo.</li>
                 </ul>
@@ -73,7 +73,7 @@
                 <p class="docs-kicker">03 · INFORMAÇÕES</p>
                 <h2>Dados cadastrados</h2>
                 <p>O cadastro do ativo contém código identificador, nome, categoria, marca/modelo, número patrimonial, estado de conservação, localização, responsável, situação e imagem de QR Code.</p>
-                <p>O histórico guarda ferramenta, colaborador, setor de destino, data/hora de retirada, data/hora de devolução e observação. A API retorna campos selecionados do inventário, incluindo responsável e situação. Trate esses dados como operacionais e limite o acesso.</p>
+                <p>O histórico guarda ferramenta, colaborador, setor de destino, data/hora de retirada e devolução, além dos operadores responsáveis por cada ação. As manutenções registram defeito, conclusão e liberação. A API retorna campos selecionados do inventário, incluindo responsável e situação. Trate esses dados como operacionais e limite o acesso.</p>
                 <div class="docs-table-wrap"><table><thead><tr><th>Situação</th><th>Significado</th></tr></thead><tbody>
                     <tr><td>Disponível</td><td>Registrada no almoxarifado e apta para retirada.</td></tr>
                     <tr><td>Emprestada</td><td>Retirada registrada e devolução ainda em aberto.</td></tr>
@@ -86,11 +86,11 @@
                 <p class="docs-kicker">04 · OPERAÇÃO</p>
                 <h2>Fluxos de operação</h2>
                 <h3>Cadastro e identificação</h3>
-                <p>Usuário autorizado cadastra o ativo no Admin. O sistema cria a imagem QR com código, nome e patrimônio. No painel, localize o ativo e use <strong>Imprimir etiqueta</strong> para abrir a etiqueta compacta, pronta para impressão em papel adesivo. Alterações nesses dados regeneram o QR; atualizações de situação não o recriam.</p>
+                <p>Usuário autorizado cadastra o ativo no Admin. O sistema cria a imagem QR com código, nome e patrimônio. No painel, use <strong>Imprimir etiqueta</strong> para o ativo selecionado ou <strong>Etiquetas em lote</strong> para preparar folhas A4. A opção <strong>Ficha</strong> reúne dados cadastrados e históricos para impressão. Alterações nos dados de identificação regeneram o QR; atualizações de situação não o recriam.</p>
                 <h3>Retirada e devolução</h3>
-                <p>O operador autenticado localiza o item, valida sua situação e informa colaborador e setor. A retirada cria a movimentação e atualiza o ativo na mesma transação. A devolução encerra a movimentação em aberto e restaura localização padrão do almoxarifado.</p>
+                <p>O operador autenticado localiza o item, valida sua situação e informa colaborador e setor. A retirada cria a movimentação e atualiza o ativo na mesma transação. A devolução encerra a movimentação em aberto e registra também o usuário que a processou. Ferramentas disponíveis podem ser enviadas para manutenção com o defeito informado; a retirada fica bloqueada até a conclusão e liberação auditadas.</p>
                 <h3>Consulta e exportação</h3>
-                <p>Busca e filtros do formulário restringem o inventário sem alterar o cadastro. Os botões de filtro rápido ocultam linhas instantaneamente apenas entre os ativos já carregados na página atual; para pesquisar todo o inventário, use os filtros do formulário. A exportação CSV usa os filtros do formulário e prefixa valores que poderiam ser interpretados como fórmulas por aplicativos de planilha.</p>
+                <p>A busca é aplicada automaticamente enquanto o operador digita; as pílulas de situação e o seletor de categoria também atualizam o inventário completo. A paginação conserva os filtros ativos. O CSV do inventário respeita esses filtros; relatórios de movimentações e manutenções abrangem os últimos 30 dias e neutralizam valores que poderiam ser interpretados como fórmulas em planilhas.</p>
             </section>
 
             <section id="acessos">
@@ -152,7 +152,7 @@
     </main>
     <footer class="portal-footer docs-footer">
         <a class="docs-footer-brand" href="{% url 'inicio' %}">
-            <img src="{% static 'equipamentos/images/ctg-brasil-logo-horizontal.jpg' %}" alt="CTG Brasil" width="90" height="53">
+            <img src="{% static 'equipamentos/images/ctg-brasil-logo-horizontal-white.png' %}" alt="CTG Brasil" width="90" height="53">
             <span>AssetTrack — página inicial</span>
         </a>
         <p>Protótipo independente para demonstração. Não oficial ou homologado pela CTG Brasil.</p>
@@ -162,6 +162,7 @@
             <a href="https://www.instagram.com/ctgbrasil/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
         </div>
     </footer>
+    <button class="scroll-to-top" type="button" data-scroll-top aria-label="Voltar ao topo" title="Voltar ao topo" hidden>↑</button>
     {% include "equipamentos/componentes/assistente.html" %}
 </body>
 </html>

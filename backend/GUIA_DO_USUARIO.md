@@ -24,8 +24,8 @@ O código de identificação e o número de patrimônio devem ser únicos. Se al
 ## 3. Consultar o inventário
 
 - Use a busca para localizar por código, nome, patrimônio, localização ou responsável.
-- Combine os filtros de **Situação** e **Categoria** para pesquisar todo o inventário.
-- Use os botões de **Filtro rápido** para ocultar linhas instantaneamente na página atual. Eles não substituem a busca completa e não alteram os dados.
+- Digite na busca para filtrar automaticamente; a situação e a categoria também atualizam o resultado sem botão **Filtrar**.
+- Use as pílulas de situação para pesquisar todo o inventário, não apenas a página visível. Os filtros não alteram os dados cadastrados.
 - Use **Limpar** para retornar à lista completa.
 - Se houver mais de 25 resultados, navegue pelas páginas no rodapé da tabela.
 - **Inventário CSV** exporta os resultados correspondentes aos filtros atuais.

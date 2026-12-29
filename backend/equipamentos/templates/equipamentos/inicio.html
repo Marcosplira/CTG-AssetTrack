@@ -7,8 +7,9 @@
     <meta name="theme-color" content="#0b243c">
     <meta name="description" content="Apresentação do CTG AssetTrack, protótipo demonstrativo para controle e rastreabilidade de ferramentas.">
     <title>CTG AssetTrack | Controle de ativos</title>
-    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/portal.css' %}?v=6">
     <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
+    <script src="{% static 'equipamentos/js/portal.js' %}?v=1" defer></script>
 </head>
 <body>
     <header class="portal-header">
@@ -20,7 +21,6 @@
             <a href="{% url 'inicio' %}" aria-current="page">Início</a>
             <a href="#recursos">Recursos</a>
             <a href="{% url 'documentacao' %}">Documentação</a>
-            <a class="portal-nav-cta" href="/admin/login/?next={% url 'scanner' %}">Acessar sistema</a>
         </nav>
     </header>
 
@@ -35,24 +35,28 @@
                 </p>
                 <div class="portal-actions">
                     <a class="portal-button portal-button-yellow" href="/admin/login/?next={% url 'scanner' %}">Acessar painel</a>
-                    <a class="portal-button portal-button-outline" href="{% url 'documentacao' %}">Conhecer o projeto</a>
                 </div>
-                <p class="brand-disclaimer">Projeto demonstrativo independente. O uso dos arquivos de marca nesta interface não indica vínculo, patrocínio ou homologação institucional.</p>
             </div>
             <div class="hero-showcase" aria-label="Prévia demonstrativa do sistema">
                 <div class="showcase-bar"><span></span><span></span><span></span><small>PAINEL DE ATIVOS</small></div>
                 <div class="showcase-content">
-                    <div class="showcase-title"><span>Visão geral</span><span class="showcase-live"><i></i> DEMONSTRAÇÃO</span></div>
+                    <div class="showcase-title"><span>Acesso rápido</span><span class="showcase-live"><i></i> AMBIENTE DEMONSTRATIVO</span></div>
                     <div class="showcase-metrics">
                         <div><small>INVENTÁRIO</small><strong>QR</strong><span>Identificação rápida</span></div>
                         <div><small>MOVIMENTAÇÃO</small><strong>↔</strong><span>Histórico rastreável</span></div>
                         <div><small>CONSULTA</small><strong>CSV</strong><span>Relatórios exportáveis</span></div>
                     </div>
-                    <div class="showcase-row"><span class="showcase-dot"></span><span>Cadastro e consulta de ferramentas</span><b>Ativo</b></div>
-                    <div class="showcase-row"><span class="showcase-dot showcase-dot-gold"></span><span>Retirada e devolução registradas</span><b>Histórico</b></div>
-                    <div class="showcase-row"><span class="showcase-dot showcase-dot-blue"></span><span>Busca, filtros e indicadores</span><b>Painel</b></div>
+                    <form class="showcase-search" method="get" action="{% url 'scanner' %}">
+                        <label class="visually-hidden" for="busca-inicio">Código de identificação do ativo</label>
+                        <input id="busca-inicio" name="codigo" type="search" placeholder="Digite um código, ex.: FUR-01" required>
+                        <button type="submit">Localizar</button>
+                    </form>
+                    <a class="showcase-row" href="{% url 'scanner' %}#inventario"><span class="showcase-dot"></span><span>Cadastro e consulta de ferramentas</span><b>Inventário</b></a>
+                    <a class="showcase-row" href="{% url 'scanner' %}#reader"><span class="showcase-dot showcase-dot-gold"></span><span>Retirada e devolução registradas</span><b>Movimentação</b></a>
+                    <a class="showcase-row" href="{% url 'scanner' %}#inventario"><span class="showcase-dot showcase-dot-blue"></span><span>Busca, filtros e indicadores</span><b>Painel</b></a>
+                    <div class="showcase-system-status"><i aria-hidden="true"></i> Aplicação demonstrativa disponível · acesso ao inventário protegido por login</div>
                 </div>
-                <div class="showcase-caption">Prévia ilustrativa da aplicação — os dados reais exigem autenticação.</div>
+                <div class="showcase-caption">Prévia ilustrativa da aplicação — os dados do inventário exigem autenticação.</div>
             </div>
         </section>
 
@@ -70,22 +74,11 @@
             </div>
         </section>
 
-        <section class="portal-callout">
-            <div>
-                <p class="portal-eyebrow">PRÓXIMO PASSO</p>
-                <h2>Veja o fluxo em funcionamento</h2>
-                <p>Acesse o ambiente autorizado ou consulte a documentação para conhecer a arquitetura e as instruções de uso.</p>
-            </div>
-            <div class="portal-actions">
-                <a class="portal-button portal-button-yellow" href="/admin/login/?next={% url 'scanner' %}">Entrar no painel</a>
-                <a class="portal-button portal-button-outline" href="{% url 'documentacao' %}">Abrir documentação</a>
-            </div>
-        </section>
     </main>
 
     <footer class="portal-footer">
         <a class="portal-brand portal-brand-footer" href="{% url 'inicio' %}" aria-label="CTG AssetTrack, início">
-            <img class="portal-footer-logo" src="{% static 'equipamentos/images/ctg-brasil-logo-horizontal.jpg' %}" alt="CTG Brasil" width="112" height="66">
+            <img class="portal-footer-logo" src="{% static 'equipamentos/images/ctg-brasil-logo-horizontal-white.png' %}" alt="CTG Brasil" width="112" height="66">
             <span><strong>AssetTrack</strong><small>PROJETO DEMONSTRATIVO INDEPENDENTE</small></span>
         </a>
         <p>Não é um sistema oficial nem homologado pela CTG Brasil. O uso de marca, dados ou infraestrutura corporativa depende de autorização.</p>
@@ -95,6 +88,7 @@
             <a href="https://www.instagram.com/ctgbrasil/" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
         </div>
     </footer>
+    <button class="scroll-to-top" type="button" data-scroll-top aria-label="Voltar ao topo" title="Voltar ao topo" hidden>↑</button>
     {% include "equipamentos/componentes/assistente.html" %}
 </body>
 </html>

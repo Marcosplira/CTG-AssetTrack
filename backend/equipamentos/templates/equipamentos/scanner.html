@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=6">
     <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-    <script src="{% static 'equipamentos/js/scanner.js' %}?v=3" defer></script>
+    <script src="{% static 'equipamentos/js/scanner.js' %}?v=4" defer></script>
     <script src="{% static 'equipamentos/js/impressao.js' %}?v=1" defer></script>
 </head>
 <body>
@@ -27,6 +27,16 @@
             <a href="{% url 'documentacao' %}">Documentação</a>
             <a class="admin-link" href="/admin/">Administração <span aria-hidden="true">↗</span></a>
         </nav>
+        <div class="topbar-session">
+            <div class="session-identity">
+                <strong>{{ request.user.get_full_name|default:request.user.get_username }}</strong>
+                <small>Conta autenticada</small>
+            </div>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Sair</button>
+            </form>
+        </div>
     </header>
 
     <main class="page-shell">
@@ -54,22 +64,34 @@
 
         <section class="metric-grid" aria-label="Resumo do inventário">
             <article class="metric-card">
-                <span class="metric-label">Total de ferramentas</span>
+                <div class="metric-heading">
+                    <span class="metric-label">Total de ferramentas</span>
+                    <span class="metric-icon" aria-hidden="true">▦</span>
+                </div>
                 <strong class="metric-value">{{ total_ferramentas }}</strong>
                 <span class="metric-footnote">itens cadastrados</span>
             </article>
             <article class="metric-card metric-available">
-                <span class="metric-label">Disponíveis</span>
+                <div class="metric-heading">
+                    <span class="metric-label">Disponíveis</span>
+                    <span class="metric-icon" aria-hidden="true">✓</span>
+                </div>
                 <strong class="metric-value">{{ disponiveis }}</strong>
                 <span class="metric-footnote">prontas para retirada</span>
             </article>
             <article class="metric-card metric-loaned">
-                <span class="metric-label">Emprestadas</span>
+                <div class="metric-heading">
+                    <span class="metric-label">Emprestadas</span>
+                    <span class="metric-icon" aria-hidden="true">↗</span>
+                </div>
                 <strong class="metric-value">{{ emprestadas }}</strong>
                 <span class="metric-footnote">em uso nos setores</span>
             </article>
             <article class="metric-card metric-maintenance">
-                <span class="metric-label">Em manutenção</span>
+                <div class="metric-heading">
+                    <span class="metric-label">Em manutenção</span>
+                    <span class="metric-icon" aria-hidden="true">⚒</span>
+                </div>
                 <strong class="metric-value">{{ em_manutencao }}</strong>
                 <span class="metric-footnote">{{ baixadas }} baixadas</span>
             </article>
@@ -84,17 +106,28 @@
                     </div>
                 </div>
                 <div id="reader" class="qr-reader" aria-label="Leitor de QR Code"></div>
-                <p class="helper-text">A câmera precisa de permissão e conexão HTTPS. Você também pode buscar pelo código abaixo.</p>
+                <div class="reader-controls">
+                    <label for="camera-select">Selecionar câmera</label>
+                    <div class="reader-actions">
+                        <select id="camera-select" aria-label="Selecionar câmera" disabled>
+                            <option value="">Clique em iniciar leitura</option>
+                        </select>
+                        <button id="camera-toggle" class="button button-primary" type="button">Iniciar leitura</button>
+                    </div>
+                    <p id="reader-message" class="reader-message" role="status" aria-live="polite" hidden></p>
+                </div>
+                <p class="helper-text">Leia o QR Code ou digite o código manualmente.</p>
                 <form method="get" class="lookup-form">
-                    <label for="codigo">Código de identificação</label>
+                    <label for="codigo">Ou digite o código manualmente</label>
                     <div class="input-action">
                         <input id="codigo" name="codigo" type="search" placeholder="Ex.: FUR-01" value="{{ ferramenta.codigo_identificacao|default:'' }}" required>
-                        <button class="button button-primary" type="submit">Buscar ativo</button>
+                        <button class="button button-primary" type="submit">Buscar</button>
                     </div>
                 </form>
 
                 {% if ferramenta %}
                     <div class="asset-detail">
+                        <a class="asset-back-link" href="#inventario">← Voltar ao inventário</a>
                         <div class="asset-title">
                             <div>
                                 <span class="eyebrow">ATIVO SELECIONADO</span>
@@ -193,47 +226,36 @@
                     </div>
                     <span class="result-count">{{ pagina.paginator.count }} resultado{{ pagina.paginator.count|pluralize:"s" }}</span>
                 </div>
-                <form method="get" class="filter-form">
+                <form method="get" class="filter-form" id="inventory-filter" data-filter-form>
+                    <input type="hidden" name="situacao" value="{{ situacao_filtro }}" data-filter-situation>
                     <label class="search-field" for="filtro-busca">
                         <span>Buscar</span>
-                        <input id="filtro-busca" name="q" type="search" value="{{ busca }}" placeholder="Código, nome, patrimônio...">
-                    </label>
-                    <label for="filtro-situacao">
-                        <span>Situação</span>
-                        <select id="filtro-situacao" name="situacao">
-                            <option value="">Todas</option>
-                            {% for valor, rotulo in situacoes %}
-                                <option value="{{ valor }}" {% if situacao_filtro == valor %}selected{% endif %}>{{ rotulo }}</option>
-                            {% endfor %}
-                        </select>
+                        <input id="filtro-busca" name="q" type="search" value="{{ busca }}" placeholder="Código, nome, patrimônio..." data-filter-search>
                     </label>
                     <label for="filtro-categoria">
                         <span>Categoria</span>
-                        <select id="filtro-categoria" name="categoria">
+                        <select id="filtro-categoria" name="categoria" data-filter-category>
                             <option value="">Todas</option>
                             {% for categoria in categorias %}
                                 <option value="{{ categoria }}" {% if categoria_filtro == categoria %}selected{% endif %}>{{ categoria }}</option>
                             {% endfor %}
                         </select>
                     </label>
-                    <button class="button button-primary" type="submit">Filtrar</button>
-                    <a class="clear-filters" href="{% url 'scanner' %}">Limpar</a>
-                </form>
-                {% if pagina.paginator.count %}
-                    <div class="quick-filters">
-                        <span class="quick-filter-label">Filtro rápido nesta página</span>
-                        <div class="quick-filter-buttons" data-quick-filters role="group" aria-label="Filtrar ativos desta página por situação">
-                            <button class="quick-filter-button" type="button" data-quick-filter="TODOS" aria-pressed="{% if not situacao_filtro %}true{% else %}false{% endif %}">Todos <span data-filter-count></span></button>
-                            <button class="quick-filter-button" type="button" data-quick-filter="DISPONIVEL" aria-pressed="{% if situacao_filtro == 'DISPONIVEL' %}true{% else %}false{% endif %}">Disponíveis <span data-filter-count></span></button>
-                            <button class="quick-filter-button" type="button" data-quick-filter="EMPRESTADA" aria-pressed="{% if situacao_filtro == 'EMPRESTADA' %}true{% else %}false{% endif %}">Emprestadas <span data-filter-count></span></button>
-                            <button class="quick-filter-button" type="button" data-quick-filter="MANUTENCAO" aria-pressed="{% if situacao_filtro == 'MANUTENCAO' %}true{% else %}false{% endif %}">Em manutenção <span data-filter-count></span></button>
-                            <button class="quick-filter-button" type="button" data-quick-filter="BAIXADA" aria-pressed="{% if situacao_filtro == 'BAIXADA' %}true{% else %}false{% endif %}">Baixadas <span data-filter-count></span></button>
-                        </div>
+                    {% if busca or situacao_filtro or categoria_filtro %}
+                        <a class="clear-filters" href="{% url 'scanner' %}">Limpar filtros</a>
+                    {% endif %}
+                <div class="quick-filters">
+                    <span class="quick-filter-label">Situação</span>
+                    <div class="quick-filter-buttons" data-situation-filters role="group" aria-label="Filtrar todo o inventário por situação">
+                        <button class="quick-filter-button" type="submit" name="situacao" value="" data-situation="" aria-pressed="{% if not situacao_filtro %}true{% else %}false{% endif %}">Todas</button>
+                        <button class="quick-filter-button" type="submit" name="situacao" value="DISPONIVEL" data-situation="DISPONIVEL" aria-pressed="{% if situacao_filtro == 'DISPONIVEL' %}true{% else %}false{% endif %}">Disponíveis</button>
+                        <button class="quick-filter-button" type="submit" name="situacao" value="EMPRESTADA" data-situation="EMPRESTADA" aria-pressed="{% if situacao_filtro == 'EMPRESTADA' %}true{% else %}false{% endif %}">Emprestadas</button>
+                        <button class="quick-filter-button" type="submit" name="situacao" value="MANUTENCAO" data-situation="MANUTENCAO" aria-pressed="{% if situacao_filtro == 'MANUTENCAO' %}true{% else %}false{% endif %}">Em manutenção</button>
+                        <button class="quick-filter-button" type="submit" name="situacao" value="BAIXADA" data-situation="BAIXADA" aria-pressed="{% if situacao_filtro == 'BAIXADA' %}true{% else %}false{% endif %}">Baixadas</button>
                     </div>
-                    <p class="quick-filter-summary" data-quick-filter-summary data-total-results="{{ pagina.paginator.count }}" aria-live="polite">
-                        O filtro rápido atua nos itens desta página; use os filtros acima para pesquisar todo o inventário.
-                    </p>
-                {% endif %}
+                </div>
+                </form>
+                <p class="filter-feedback" data-filter-feedback aria-live="polite">Os filtros são aplicados ao inventário completo.</p>
                 <div class="table-scroll">
                     <table>
                         <thead>
@@ -243,28 +265,22 @@
                                 <th scope="col">Localização</th>
                                 <th scope="col">Responsável</th>
                                 <th scope="col">Situação</th>
-                                <th scope="col"><span class="visually-hidden">Ação</span></th>
+                                <th scope="col">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for item in ferramentas %}
-                                <tr data-asset-row data-situacao="{{ item.situacao }}">
+                                <tr>
                                     <td><strong>{{ item.nome }}</strong><small>{{ item.codigo_identificacao }}</small></td>
                                     <td>{{ item.numero_patrimonio }}</td>
                                     <td>{{ item.localizacao }}</td>
                                     <td>{{ item.responsavel|default:"Almoxarifado" }}</td>
                                     <td><span class="status-badge status-{{ item.situacao|lower }}">{{ item.get_situacao_display }}</span></td>
-                                    <td>
-                                        <a class="row-action" href="?codigo={{ item.codigo_identificacao|urlencode }}">Abrir</a>
-                                        <a class="row-action" href="{% url 'ficha_ferramenta' item.id %}">Ficha</a>
-                                    </td>
+                                    <td><a class="row-action-button" href="?codigo={{ item.codigo_identificacao|urlencode }}">Detalhes</a></td>
                                 </tr>
                             {% empty %}
                                 <tr><td class="empty-state" colspan="6">Nenhum ativo encontrado. Ajuste os filtros ou cadastre ferramentas na Administração.</td></tr>
                             {% endfor %}
-                            {% if pagina.object_list %}
-                                <tr data-quick-filter-empty hidden><td class="empty-state" colspan="6">Nenhum ativo desta página corresponde à situação selecionada.</td></tr>
-                            {% endif %}
                         </tbody>
                     </table>
                 </div>
