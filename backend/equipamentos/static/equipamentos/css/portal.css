@@ -1032,3 +1032,17 @@ main {
         animation-duration: 0.01ms !important;
     }
 }
+
+/* LINK SECUNDÁRIO DO HERO */
+
+.hero-secondary-link {
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.hero-secondary-link:hover {
+    color: #ffd43b;
+    text-decoration: underline;
+}
