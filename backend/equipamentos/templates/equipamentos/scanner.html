@@ -413,7 +413,6 @@
                         </small>
                     </div>
                     {% endif %}
-
                     {% if pode_movimentar %}
                     {% if ferramenta.situacao == 'DISPONIVEL' %}
                     <form method="post" action="{% url 'scanner' %}" class="movement-form" id="retirada-form">
@@ -455,21 +454,6 @@
                         <p class="helper-text">Confira o colaborador, a ferramenta e o setor antes de confirmar a
                             movimentação.</p>
                     </form>
-
-                    <details class="maintenance-action">
-                        <summary>Enviar para manutenção</summary>
-                        <form method="post" action="{% url 'scanner' %}" class="movement-form">
-                            {% csrf_token %}
-                            <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
-                            <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
-                            <input type="hidden" name="acao" value="manutencao">
-                            <label for="descricao-defeito">Defeito ou motivo</label>
-                            <textarea id="descricao-defeito" name="descricao_defeito" maxlength="500" rows="3"
-                                required></textarea>
-                            <button class="button button-maintenance" type="submit">Confirmar envio</button>
-                        </form>
-                    </details>
-
                     {% elif ferramenta.situacao == 'EMPRESTADA' %}
                     <form method="post" action="{% url 'scanner' %}" class="movement-form">
                         {% csrf_token %}
@@ -478,6 +462,9 @@
                         <input type="hidden" name="acao" value="devolver">
                         <button class="button button-return" type="submit">Registrar devolução</button>
                     </form>
+                    {% endif %}
+                    {% endif %}
+
 
                     {% elif ferramenta.situacao == 'MANUTENCAO' %}
                     {% if manutencao_aberta %}
