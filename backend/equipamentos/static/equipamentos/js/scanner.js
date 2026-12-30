@@ -295,9 +295,7 @@
                 }
                 await scanner.start(
                     cameraSelect.value,
-                    {
-                        fps: 15
-                    },
+                    { fps: 15 },
                     handleScanSuccess,
                     () => { }
                 );
@@ -364,95 +362,96 @@
                         cameraSelect.value,
                         { fps: 15 },
                         async (decodedText) => {
-                            const ok = await identificarColaborador(decodedText);
-                            if (ok) {
-                                await scannerColaborador.stop().catch(() => { });
-                                await scannerColaborador.clear().catch(() => { });
-                                scannerColaborador = null;
-                                readerColaboradorEl.hidden = true;
-                                iniciarLeituraColaborador.hidden = true;
-                                ferramentaIdentificada = true;
-                                etapaAtual = 'concluido';
-                                atualizarEtapasVisuais();
-                                if (confirmarRetirada) {
-                                    confirmarRetirada.disabled = false;
+                            try {
+                                const ok = await identificarColaborador(decodedText);
+                                if (ok) {
+                                    await scannerColaborador.stop().catch(() => { });
+                                    await scannerColaborador.clear().catch(() => { });
+                                    scannerColaborador = null;
+                                    readerColaboradorEl.hidden = true;
+                                    iniciarLeituraColaborador.hidden = true;
+                                    ferramentaIdentificada = true;
+                                    etapaAtual = 'concluido';
+                                    atualizarEtapasVisuais();
+                                    if (confirmarRetirada) {
+                                        confirmarRetirada.disabled = false;
+                                    }
+                                    showRetiradaFeedback('');
+                                    if (setorInput) {
+                                        setorInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                        setorInput.focus();
+                                    }
                                 }
-                                showRetiradaFeedback('');
-                                if (setorInput) {
-                                    setorInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                    setorInput.focus();
-                                }
+                            } catch (err) {
+                                showRetiradaFeedback(err.message || 'QR Code do colaborador inválido.');
                             }
-                        } catch (err) {
-                            showRetiradaFeedback(err.message || 'QR Code do colaborador inválido.');
-                        }
-                },
-                () => { }
+                        },
+                        () => { }
                     );
-        } catch (err) {
-            readerColaboradorEl.hidden = true;
-            iniciarLeituraColaborador.textContent = '📷 Ler QR Code do colaborador';
-            showRetiradaFeedback(err.message || 'Não foi possível abrir a câmera.');
+                } catch (err) {
+                    readerColaboradorEl.hidden = true;
+                    iniciarLeituraColaborador.textContent = '📷 Ler QR Code do colaborador';
+                    showRetiradaFeedback(err.message || 'Não foi possível abrir a câmera.');
+                }
+            });
         }
-    });
-}
         atualizarEtapasVisuais();
-if (!isSecureCameraContext()) {
-    showReaderMessage('A câmera exige conexão segura (HTTPS). Use a busca manual abaixo.');
-}
-if (identificacaoConcluida) {
-    etapaAtual = 'concluido';
-    colaboradorIdentificado = true;
-    ferramentaIdentificada = true;
-    atualizarEtapasVisuais();
-    cameraToggle.disabled = true;
-    cameraToggle.textContent = 'Identificação concluída';
-    if (confirmarRetirada) confirmarRetirada.disabled = false;
-    showWorkflowMessage('✓ Identificação concluída. Informe o setor e confirme a retirada.');
-} else if (colaboradorIdentificado) {
-    etapaAtual = 'ferramenta';
-    atualizarEtapasVisuais();
-    if (confirmarRetirada) confirmarRetirada.disabled = false;
-    showWorkflowMessage('✓ Colaborador identificado.');
-} else {
-    showWorkflowMessage('');
-}
-if (retiradaForm) {
-    retiradaForm.addEventListener('submit', async (event) => {
-        if (!colaboradorIdentificado || !identificadorAtual) {
-            event.preventDefault();
-            showRetiradaFeedback('Leia o QR Code do colaborador antes de confirmar a retirada.');
-            return;
+        if (!isSecureCameraContext()) {
+            showReaderMessage('A câmera exige conexão segura (HTTPS). Use a busca manual abaixo.');
         }
-        identificadorInput.value = identificadorAtual;
-        if (scannerColaborador) {
-            await scannerColaborador.stop().catch(() => { });
-            await scannerColaborador.clear().catch(() => { });
-            scannerColaborador = null;
+        if (identificacaoConcluida) {
+            etapaAtual = 'concluido';
+            colaboradorIdentificado = true;
+            ferramentaIdentificada = true;
+            atualizarEtapasVisuais();
+            cameraToggle.disabled = true;
+            cameraToggle.textContent = 'Identificação concluída';
+            if (confirmarRetirada) confirmarRetirada.disabled = false;
+            showWorkflowMessage('✓ Identificação concluída. Informe o setor e confirme a retirada.');
+        } else if (colaboradorIdentificado) {
+            etapaAtual = 'ferramenta';
+            atualizarEtapasVisuais();
+            if (confirmarRetirada) confirmarRetirada.disabled = false;
+            showWorkflowMessage('✓ Colaborador identificado.');
+        } else {
+            showWorkflowMessage('');
         }
-        if (isScanning) {
-            await stopReading();
+        if (retiradaForm) {
+            retiradaForm.addEventListener('submit', async (event) => {
+                if (!colaboradorIdentificado || !identificadorAtual) {
+                    event.preventDefault();
+                    showRetiradaFeedback('Leia o QR Code do colaborador antes de confirmar a retirada.');
+                    return;
+                }
+                identificadorInput.value = identificadorAtual;
+                if (scannerColaborador) {
+                    await scannerColaborador.stop().catch(() => { });
+                    await scannerColaborador.clear().catch(() => { });
+                    scannerColaborador = null;
+                }
+                if (isScanning) {
+                    await stopReading();
+                }
+            });
         }
-    });
-}
     }
-const filterForm = document.querySelector('[data-filter-form]');
-if (filterForm) {
-    const searchInput = filterForm.querySelector('[data-filter-search]');
-    const categorySelect = filterForm.querySelector('[data-filter-category]');
-    let searchTimeout;
-    const submitFilters = () => {
-        window.clearTimeout(searchTimeout);
-        filterForm.requestSubmit();
-    };
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
+    const filterForm = document.querySelector('[data-filter-form]');
+    if (filterForm) {
+        const searchInput = filterForm.querySelector('[data-filter-search]');
+        const categorySelect = filterForm.querySelector('[data-filter-category]');
+        let searchTimeout;
+        const submitFilters = () => {
             window.clearTimeout(searchTimeout);
-            searchTimeout = window.setTimeout(submitFilters, 350);
-        });
+            filterForm.requestSubmit();
+        };
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                window.clearTimeout(searchTimeout);
+                searchTimeout = window.setTimeout(submitFilters, 350);
+            });
+        }
+        if (categorySelect) {
+            categorySelect.addEventListener('change', submitFilters);
+        }
     }
-    if (categorySelect) {
-        categorySelect.addEventListener('change', submitFilters);
-    }
-}
-}) ();
+})();
