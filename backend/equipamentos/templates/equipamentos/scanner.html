@@ -21,7 +21,7 @@
     <!-- Bibliotecas e JavaScript -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
 
-    <script src="{% static 'equipamentos/js/scanner.js' %}?v=4" defer></script>
+    <script src="{% static 'equipamentos/js/scanner.js' %}?v=5" defer></script>
 
     <script src="{% static 'equipamentos/js/impressao.js' %}?v=1" defer></script>
 
@@ -282,10 +282,8 @@
 
                 </div>
 
-
                 <!-- LEITOR QR CODE -->
                 <div id="reader" class="qr-reader" aria-label="Leitor de QR Code"></div>
-
 
                 <!-- CONTROLES DA CÂMERA -->
                 <div class="reader-controls">
@@ -313,11 +311,78 @@
                 </div>
 
 
+                <!-- ETAPAS DA IDENTIFICAÇÃO -->
+                <div class="qr-workflow" id="qr-workflow" data-api-colaborador="{% url 'api_colaborador_qr' %}"
+                    data-scanner-url="{% url 'scanner' %}"
+                    data-identificacao-concluida="{% if identificacao_qr_concluida %}true{% else %}false{% endif %}">
+
+                    <p class="eyebrow">
+                        PROCESSO DE IDENTIFICAÇÃO
+                    </p>
+
+                    <!-- ETAPA 1: COLABORADOR -->
+                    <div class="qr-workflow-step" id="qr-step-colaborador">
+
+                        <span class="qr-step-number">1</span>
+
+                        <div>
+                            <strong>Identificar colaborador</strong>
+
+                            <p id="qr-colaborador-status" aria-live="polite">
+                                {% if colaborador_identificado %}
+                                Colaborador identificado com sucesso.
+                                {% else %}
+                                Inicie a leitura e aproxime o QR Code do colaborador.
+                                {% endif %}
+                            </p>
+
+                            <strong id="qr-colaborador-nome" class="qr-identified-name" {% if not
+                                colaborador_identificado %}hidden{% endif %}>
+                                {% if colaborador_identificado %}
+                                {{ colaborador_identificado.nome }}
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <!-- ETAPA 2: FERRAMENTA -->
+                    <div class="qr-workflow-step" id="qr-step-ferramenta">
+
+                        <span class="qr-step-number">2</span>
+
+                        <div>
+                            <strong>Identificar ferramenta</strong>
+
+                            <p id="qr-ferramenta-status" aria-live="polite">
+                                {% if identificacao_qr_concluida %}
+                                Ferramenta identificada com sucesso.
+                                {% elif colaborador_identificado %}
+                                Aguardando leitura do QR Code da ferramenta.
+                                {% else %}
+                                Aguardando a identificação do colaborador.
+                                {% endif %}
+                            </p>
+
+                            <strong id="qr-ferramenta-nome" class="qr-identified-name" {% if not
+                                identificacao_qr_concluida %}hidden{% endif %}>
+                                {% if identificacao_qr_concluida %}
+                                {{ ferramenta.nome }} — {{ ferramenta.codigo_identificacao }}
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <p id="qr-workflow-message" class="reader-message" role="status" aria-live="polite"></p>
+
+                </div>
+
+
                 <p class="helper-text">
-                    Leia o QR Code ou digite o código manualmente.
+                    O processo começa pela identificação do colaborador.
+                    Em seguida, leia o QR Code da ferramenta.
                 </p>
-
-
                 <!-- BUSCA MANUAL -->
                 <form method="get" action="{% url 'scanner' %}" class="lookup-form" role="search">
 
@@ -496,7 +561,7 @@
                     <!-- RETIRADA -->
                     {% if ferramenta.situacao == 'DISPONIVEL' %}
 
-                    <form method="post" action="{% url 'scanner' %}" class="movement-form">
+                    <form method="post" action="{% url 'scanner' %}" class="movement-form" id="retirada-form">
 
                         {% csrf_token %}
 
@@ -506,25 +571,59 @@
 
                         <input type="hidden" name="acao" value="retirar">
 
-                        <label for="colaborador">
-                            Responsável pela retirada
-                        </label>
+                        <input type="hidden" name="identificador_qr" id="identificador-qr"
+                            value="{% if colaborador_identificado %}{{ colaborador_identificado.identificador_qr }}{% endif %}">
 
-                        <input id="colaborador" name="colaborador" type="text" maxlength="100" autocomplete="name"
-                            required>
+                        <div class="identified-person">
+
+                            <span class="eyebrow">
+                                COLABORADOR IDENTIFICADO
+                            </span>
+
+                            <strong id="retirada-colaborador-nome">
+                                {% if colaborador_identificado %}
+                                {{ colaborador_identificado.nome }}
+                                {% else %}
+                                Aguardando leitura do QR Code
+                                {% endif %}
+                            </strong>
+
+                        </div>
+
+                        <div class="identified-tool">
+
+                            <span class="eyebrow">
+                                FERRAMENTA SELECIONADA
+                            </span>
+
+                            <strong>
+                                {{ ferramenta.nome }}
+                            </strong>
+
+                            <small>
+                                Código: {{ ferramenta.codigo_identificacao }}
+                            </small>
+
+                        </div>
 
                         <label for="setor">
                             Setor de destino
                         </label>
 
-                        <input id="setor" name="setor" type="text" maxlength="100" required>
+                        <input id="setor" name="setor" type="text" maxlength="100"
+                            placeholder="Informe o setor de destino" autocomplete="off" required>
 
-                        <button class="button button-primary" type="submit">
-                            Registrar retirada
+                        <button class="button button-primary" id="confirmar-retirada" type="submit" {% if not
+                            identificacao_qr_concluida %}disabled{% endif %}>
+                            Confirmar retirada
                         </button>
 
-                    </form>
+                        <p class="helper-text">
+                            Confira o colaborador, a ferramenta e o setor
+                            antes de confirmar a movimentação.
+                        </p>
 
+                    </form>
 
                     <!-- ENVIAR PARA MANUTENÇÃO -->
                     <details class="maintenance-action">
@@ -682,7 +781,7 @@
                             </option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
 
@@ -1122,7 +1221,6 @@
 
         </section>
 
-
         <!-- RODAPÉ -->
         <footer class="dashboard-footer">
 
@@ -1137,7 +1235,6 @@
                 </span>
 
             </div>
-
 
             <nav aria-label="Links externos">
 
@@ -1160,7 +1257,6 @@
         </footer>
 
     </main>
-
 
     <!-- ASSISTENTE VIRTUAL -->
     {% include "equipamentos/componentes/assistente.html" %}
