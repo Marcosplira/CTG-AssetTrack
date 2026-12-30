@@ -252,6 +252,7 @@
             window.location.assign(url);
             return true;
         };
+
         // ====================================================
         // PROCESSAR LEITURA
         // ====================================================
@@ -345,7 +346,7 @@
                 cameraToggle.style.backgroundColor = '#dc2626';
                 cameraToggle.style.borderColor = '#dc2626';
                 showReaderMessage('');
-                showWorkflowMessage(''); // Mantém limpo enquanto aguarda leitura
+                showWorkflowMessage('');
             } catch (error) {
                 console.error('Erro ao iniciar leitura:', error);
                 showReaderMessage(
@@ -372,11 +373,52 @@
             await stopReading();
             await startReading();
         });
-        if (iniciarLeituraColaborador) {
+        // ====================================================
+        // LEITOR DIRETO NO FORMULÁRIO DE RETIRADA
+        // ====================================================
+        const readerColaboradorEl = document.getElementById('reader-colaborador');
+        let scannerColaborador = null;
+        if (iniciarLeituraColaborador && readerColaboradorEl) {
             iniciarLeituraColaborador.addEventListener('click', async () => {
-                reader.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                if (!isScanning && !cameraOperationInProgress) {
-                    await startReading();
+                if (scannerColaborador) {
+                    await scannerColaborador.stop().catch(() => { });
+                    await scannerColaborador.clear().catch(() => { });
+                    scannerColaborador = null;
+                    readerColaboradorEl.hidden = true;
+                    iniciarLeituraColaborador.textContent = '📷 Ler QR Code do colaborador';
+                    return;
+                }
+                if (isScanning) {
+                    await stopReading();
+                }
+                try {
+                    await loadCameras();
+                    readerColaboradorEl.hidden = false;
+                    iniciarLeituraColaborador.textContent = '⏹ Fechar câmera';
+                    scannerColaborador = new Html5Qrcode('reader-colaborador');
+                    await scannerColaborador.start(
+                        cameraSelect.value,
+                        { fps: 10, qrbox: { width: 200, height: 200 } },
+                        async (decodedText) => {
+                            const ok = await identificarColaborador(decodedText);
+                            if (ok) {
+                                await scannerColaborador.stop().catch(() => { });
+                                await scannerColaborador.clear().catch(() => { });
+                                scannerColaborador = null;
+                                readerColaboradorEl.hidden = true;
+                                iniciarLeituraColaborador.hidden = true;
+                                ferramentaIdentificada = true;
+                                etapaAtual = 'concluido';
+                                atualizarEtapasVisuais();
+                                if (confirmarRetirada) confirmarRetirada.disabled = false;
+                            }
+                        },
+                        () => { }
+                    );
+                } catch (err) {
+                    readerColaboradorEl.hidden = true;
+                    iniciarLeituraColaborador.textContent = '📷 Ler QR Code do colaborador';
+                    showWorkflowMessage(err.message || 'Não foi possível abrir a câmera.');
                 }
             });
         }

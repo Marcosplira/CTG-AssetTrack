@@ -1104,6 +1104,7 @@ textarea:focus {
 .movement-form button {
     margin-top: 11px;
 }
+
 /* ==========================================================
    12B. CARDS DE RESUMO DA RETIRADA
    ========================================================== */
@@ -1983,6 +1984,31 @@ td small {
         width: 44px;
         height: 44px;
     }
+}
+
+.qr-reader-inline {
+    margin-top: 8px;
+}
+
+.identified-person,
+.identified-tool {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+    padding: 11px 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+}
+
+.identified-person .eyebrow,
+.identified-tool .eyebrow {
+    margin: 0;
+}
+
+.scroll-top-button {
+    bottom: 90px !important;
 }
 
 

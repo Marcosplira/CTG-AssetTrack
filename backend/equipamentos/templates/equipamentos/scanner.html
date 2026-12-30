@@ -447,7 +447,6 @@
                             value="{% if colaborador_identificado %}{{ colaborador_identificado.identificador_qr }}{% endif %}">
                         <div class="identified-person">
                             <span class="eyebrow">COLABORADOR IDENTIFICADO</span>
-
                             <strong id="retirada-colaborador-nome">
                                 {% if colaborador_identificado %}
                                 {{ colaborador_identificado.nome }}
@@ -460,19 +459,14 @@
                             <button type="button" id="iniciar-leitura-colaborador" class="button button-light">
                                 📷 Ler QR Code do colaborador
                             </button>
+                            <div id="reader-colaborador" class="qr-reader qr-reader-inline" hidden></div>
                             {% endif %}
                         </div>
 
                         <div class="identified-tool">
-
                             <span class="eyebrow">FERRAMENTA SELECIONADA</span>
-
                             <strong>{{ ferramenta.nome }}</strong>
-
-                            <small>
-                                Código: {{ ferramenta.codigo_identificacao }}
-                            </small>
-
+                            <small>Código: {{ ferramenta.codigo_identificacao }}</small>
                         </div>
 
                         <label for="setor">Setor de destino</label>
@@ -624,7 +618,7 @@
                             <option value="">Todas</option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
                             {% endfor %}
