@@ -501,84 +501,6 @@
                         alteração de ferramentas.</p>
                     {% endif %}
 
-
-                    <details class="maintenance-action">
-
-                        <summary>Enviar para manutenção</summary>
-
-                        <form method="post" action="{% url 'scanner' %}" class="movement-form">
-
-                            {% csrf_token %}
-
-                            <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
-                            <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
-                            <input type="hidden" name="acao" value="manutencao">
-
-                            <label for="descricao-defeito">Defeito ou motivo</label>
-
-                            <textarea id="descricao-defeito" name="descricao_defeito" maxlength="500" rows="3"
-                                required></textarea>
-
-                            <button class="button button-maintenance" type="submit">
-                                Confirmar envio
-                            </button>
-
-                        </form>
-
-                    </details>
-
-
-
-                    <!-- DEVOLUÇÃO -->
-                    <form method="post" action="{% url 'scanner' %}" class="movement-form">
-
-                        {% csrf_token %}
-
-                        <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
-                        <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
-                        <input type="hidden" name="acao" value="devolver">
-
-                        <button class="button button-return" type="submit">
-                            Registrar devolução
-                        </button>
-
-                    </form>
-
-                    {% elif ferramenta.situacao == 'MANUTENCAO' %}
-
-                    <!-- CONCLUSÃO DA MANUTENÇÃO -->
-                    {% if manutencao_aberta %}
-
-                    <form method="post" action="{% url 'scanner' %}" class="movement-form">
-
-                        {% csrf_token %}
-
-                        <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
-                        <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
-                        <input type="hidden" name="acao" value="liberar_manutencao">
-
-                        <label for="observacao-conclusao">
-                            Serviço realizado (opcional)
-                        </label>
-
-                        <textarea id="observacao-conclusao" name="observacao_conclusao" maxlength="500"
-                            rows="2"></textarea>
-
-                        <button class="button button-return" type="submit">
-                            Concluir e liberar
-                        </button>
-
-                    </form>
-
-                    {% else %}
-
-                    <p class="maintenance-warning">
-                        Não há registro aberto para esta manutenção.
-                        Verifique com a Administração.
-                    </p>
-
-                    {% endif %}
-
                     {% else %}
 
                     <p class="helper-text">
@@ -633,7 +555,7 @@
                             <option value="">Todas</option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
                             {% endfor %}
