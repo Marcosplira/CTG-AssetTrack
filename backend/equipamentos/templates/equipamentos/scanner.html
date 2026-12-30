@@ -434,6 +434,13 @@
                                 📷 Ler QR Code do colaborador
                             </button>
                             <div id="reader-colaborador" class="qr-reader qr-reader-inline" hidden></div>
+
+                            <div class="input-action qr-reader-inline">
+                                <input type="text" id="manual-colaborador-id"
+                                    placeholder="Ou cole o ID / Matrícula do colaborador">
+                                <button type="button" id="btn-validar-manual"
+                                    class="button button-light">Validar</button>
+                            </div>
                             {% endif %}
                         </div>
 
@@ -507,7 +514,7 @@
                             <option value="">Todas</option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
                             {% endfor %}

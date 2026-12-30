@@ -340,6 +340,33 @@
             showWorkflowMessage(msg);
         };
         if (iniciarLeituraColaborador && readerColaboradorEl) {
+            const btnValidarManual = document.getElementById('btn-validar-manual');
+            const inputManualColab = document.getElementById('manual-colaborador-id');
+
+            if (btnValidarManual && inputManualColab) {
+                btnValidarManual.addEventListener('click', async () => {
+                    const valor = inputManualColab.value.trim();
+                    if (!valor) return;
+                    const textoFormatado = valor.startsWith('COLABORADOR:') ? valor : `COLABORADOR:${valor}`;
+                    try {
+                        const ok = await identificarColaborador(textoFormatado);
+                        if (ok) {
+                            ferramentaIdentificada = true;
+                            etapaAtual = 'concluido';
+                            atualizarEtapasVisuais();
+                            if (confirmarRetirada) confirmarRetirada.disabled = false;
+                            if (iniciarLeituraColaborador) iniciarLeituraColaborador.hidden = true;
+                            if (readerColaboradorEl) readerColaboradorEl.hidden = true;
+                            inputManualColab.parentElement.hidden = true;
+                            showRetiradaFeedback('');
+                            if (setorInput) setorInput.focus();
+                        }
+                    } catch (err) {
+                        showRetiradaFeedback(err.message || 'Colaborador não encontrado.');
+                    }
+                });
+            }
+
             iniciarLeituraColaborador.addEventListener('click', async () => {
                 if (scannerColaborador) {
                     await scannerColaborador.stop().catch(() => { });
