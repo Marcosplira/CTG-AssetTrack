@@ -1,4 +1,3 @@
-
 (() => {
     // ========================================================
     // ELEMENTOS DO LEITOR
@@ -10,61 +9,26 @@
     const readerMessage = document.getElementById('reader-message');
 
     const workflow = document.getElementById('qr-workflow');
+    const stepColaborador = document.getElementById('qr-step-colaborador');
+    const stepFerramenta = document.getElementById('qr-step-ferramenta');
 
-    const colaboradorStatus = document.getElementById(
-        'qr-colaborador-status'
-    );
+    const colaboradorStatus = document.getElementById('qr-colaborador-status');
+    const colaboradorNome = document.getElementById('qr-colaborador-nome');
+    const ferramentaStatus = document.getElementById('qr-ferramenta-status');
+    const ferramentaNome = document.getElementById('qr-ferramenta-nome');
+    const workflowMessage = document.getElementById('qr-workflow-message');
 
-    const colaboradorNome = document.getElementById(
-        'qr-colaborador-nome'
-    );
-
-    const ferramentaStatus = document.getElementById(
-        'qr-ferramenta-status'
-    );
-
-    const ferramentaNome = document.getElementById(
-        'qr-ferramenta-nome'
-    );
-
-    const workflowMessage = document.getElementById(
-        'qr-workflow-message'
-    );
-
-    const identificadorInput = document.getElementById(
-        'identificador-qr'
-    );
-
-    const retiradaForm = document.getElementById(
-        'retirada-form'
-    );
-
-    const retiradaColaboradorNome = document.getElementById(
-        'retirada-colaborador-nome'
-    );
-
-    const confirmarRetirada = document.getElementById(
-        'confirmar-retirada'
-    );
-
-    // ========================================================
-    // BOTÃO DE LEITURA DO QR CODE DO COLABORADOR
-    // ========================================================
-
-    const iniciarLeituraColaborador = document.getElementById(
-        'iniciar-leitura-colaborador'
-    );
+    const identificadorInput = document.getElementById('identificador-qr');
+    const retiradaForm = document.getElementById('retirada-form');
+    const retiradaColaboradorNome = document.getElementById('retirada-colaborador-nome');
+    const confirmarRetirada = document.getElementById('confirmar-retirada');
+    const iniciarLeituraColaborador = document.getElementById('iniciar-leitura-colaborador');
 
     // ========================================================
     // LEITOR E IDENTIFICAÇÃO POR QR CODE
     // ========================================================
 
-    if (
-        reader &&
-        cameraSelect &&
-        cameraToggle &&
-        readerMessage
-    ) {
+    if (reader && cameraSelect && cameraToggle && readerMessage) {
         let scanner = null;
         let cameras = [];
 
@@ -72,24 +36,15 @@
         let cameraOperationInProgress = false;
         let processingQRCode = false;
 
-        // Recupera o estado enviado pelo Django.
+        const CAMERA_STORAGE_KEY = 'assettrack_last_camera_id';
+
         const identificacaoConcluida =
             workflow?.dataset.identificacaoConcluida === 'true';
 
-        // Recupera o UUID quando a página é carregada
-        // após a identificação da ferramenta.
-        let identificadorAtual =
-            identificadorInput?.value || '';
+        let identificadorAtual = identificadorInput?.value || '';
+        let colaboradorIdentificado = Boolean(identificadorAtual);
+        let ferramentaIdentificada = identificacaoConcluida;
 
-        let colaboradorIdentificado = Boolean(
-            identificadorAtual
-        );
-
-        let ferramentaIdentificada =
-            identificacaoConcluida;
-
-        // Não reinicia a identificação quando o Django
-        // já confirmou as duas etapas.
         let etapaAtual = identificacaoConcluida
             ? 'concluido'
             : colaboradorIdentificado
@@ -98,6 +53,36 @@
 
         let ultimoQRCode = '';
         let ultimoQRCodeTime = 0;
+
+        // ====================================================
+        // ATUALIZAR VISUAL DAS ETAPAS (1 E 2)
+        // ====================================================
+
+        const atualizarEtapasVisuais = () => {
+            if (!stepColaborador || !stepFerramenta) return;
+
+            const num1 = stepColaborador.querySelector('.qr-step-number');
+            const num2 = stepFerramenta.querySelector('.qr-step-number');
+
+            stepColaborador.classList.remove('is-active', 'is-done');
+            stepFerramenta.classList.remove('is-active', 'is-done');
+
+            if (etapaAtual === 'colaborador') {
+                stepColaborador.classList.add('is-active');
+                if (num1) num1.textContent = '1';
+                if (num2) num2.textContent = '2';
+            } else if (etapaAtual === 'ferramenta') {
+                stepColaborador.classList.add('is-done');
+                stepFerramenta.classList.add('is-active');
+                if (num1) num1.textContent = '✓';
+                if (num2) num2.textContent = '2';
+            } else if (etapaAtual === 'concluido') {
+                stepColaborador.classList.add('is-done');
+                stepFerramenta.classList.add('is-done');
+                if (num1) num1.textContent = '✓';
+                if (num2) num2.textContent = '✓';
+            }
+        };
 
         // ====================================================
         // MENSAGENS
@@ -110,7 +95,6 @@
 
         const showWorkflowMessage = (message) => {
             if (!workflowMessage) return;
-
             workflowMessage.textContent = message;
             workflowMessage.hidden = !message;
         };
@@ -121,11 +105,7 @@
 
         const isSecureCameraContext = () => (
             window.isSecureContext ||
-            [
-                'localhost',
-                '127.0.0.1',
-                '::1'
-            ].includes(window.location.hostname)
+            ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
         );
 
         // ====================================================
@@ -134,50 +114,31 @@
 
         const loadCameras = async () => {
             if (typeof Html5Qrcode === 'undefined') {
-                throw new Error(
-                    'A biblioteca de leitura não foi carregada.'
-                );
+                throw new Error('A biblioteca de leitura não foi carregada.');
             }
 
-            if (
-                !navigator.mediaDevices ||
-                !navigator.mediaDevices.getUserMedia
-            ) {
-                throw new Error(
-                    'Este navegador não oferece acesso à câmera.'
-                );
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                throw new Error('Este navegador não oferece acesso à câmera.');
             }
 
             cameras = await Html5Qrcode.getCameras();
 
             if (!cameras.length) {
-                throw new Error(
-                    'Nenhuma câmera foi encontrada.'
-                );
+                throw new Error('Nenhuma câmera foi encontrada.');
             }
 
-            const cameraAnterior = cameraSelect.value;
-
+            const cameraSalva = cameraSelect.value || localStorage.getItem(CAMERA_STORAGE_KEY);
             cameraSelect.replaceChildren();
 
             cameras.forEach((camera, index) => {
                 const option = document.createElement('option');
-
                 option.value = camera.id;
-
-                option.textContent = (
-                    camera.label || `Câmera ${index + 1}`
-                );
-
+                option.textContent = camera.label || `Câmera ${index + 1}`;
                 cameraSelect.append(option);
             });
 
-            const cameraDisponivel = cameras.some(
-                camera => camera.id === cameraAnterior
-            );
-
-            if (cameraDisponivel) {
-                cameraSelect.value = cameraAnterior;
+            if (cameraSalva && cameras.some(cam => cam.id === cameraSalva)) {
+                cameraSelect.value = cameraSalva;
             }
 
             cameraSelect.disabled = false;
@@ -188,53 +149,29 @@
         // ====================================================
 
         const identificarColaborador = async (decodedText) => {
-            const match = decodedText.match(
-                /^COLABORADOR:([0-9a-f-]{36})$/i
-            );
+            const match = decodedText.match(/^COLABORADOR:([0-9a-f-]{36})$/i);
 
             if (!match) {
-                showWorkflowMessage(
-                    'QR Code inválido para esta etapa. Leia o QR Code do colaborador.'
-                );
-
+                showWorkflowMessage('QR Code inválido. Aproxime o QR Code do crachá do colaborador.');
                 return false;
             }
 
             const identificador = match[1];
+            if (colaboradorIdentificado) return true;
 
-            if (colaboradorIdentificado) {
-                return true;
-            }
-
-            showWorkflowMessage(
-                'Validando identificação do colaborador...'
-            );
+            showWorkflowMessage('Validando colaborador...');
 
             const apiUrl = workflow?.dataset.apiColaborador;
-
             if (!apiUrl) {
-                throw new Error(
-                    'Endereço da API de colaboradores não configurado.'
-                );
+                throw new Error('Endereço da API de colaboradores não configurado.');
             }
 
-            const url = new URL(
-                apiUrl,
-                window.location.origin
-            );
-
-            url.searchParams.set(
-                'identificador',
-                identificador
-            );
+            const url = new URL(apiUrl, window.location.origin);
+            url.searchParams.set('identificador', identificador);
 
             const response = await fetch(url, {
                 method: 'GET',
-
-                headers: {
-                    'Accept': 'application/json'
-                },
-
+                headers: { 'Accept': 'application/json' },
                 credentials: 'same-origin',
                 cache: 'no-store'
             });
@@ -242,50 +179,33 @@
             const resultado = await response.json();
 
             if (!response.ok || !resultado.encontrado) {
-                throw new Error(
-                    resultado.erro ||
-                    'Não foi possível identificar o colaborador.'
-                );
+                throw new Error(resultado.erro || 'Não foi possível identificar o colaborador.');
             }
 
-            // Guarda o UUID independentemente da existência
-            // do formulário de retirada nesta página.
             identificadorAtual = resultado.identificador;
-
             if (identificadorInput) {
-                identificadorInput.value =
-                    identificadorAtual;
+                identificadorInput.value = identificadorAtual;
             }
 
             colaboradorIdentificado = true;
             etapaAtual = 'ferramenta';
+            atualizarEtapasVisuais();
 
             if (colaboradorStatus) {
-                colaboradorStatus.textContent =
-                    'Colaborador identificado com sucesso.';
+                colaboradorStatus.textContent = 'Identificado com sucesso.';
             }
-
             if (colaboradorNome) {
-                colaboradorNome.textContent =
-                    resultado.nome;
-
+                colaboradorNome.textContent = resultado.nome;
                 colaboradorNome.hidden = false;
             }
-
             if (retiradaColaboradorNome) {
-                retiradaColaboradorNome.textContent =
-                    resultado.nome;
+                retiradaColaboradorNome.textContent = resultado.nome;
             }
-
             if (ferramentaStatus) {
-                ferramentaStatus.textContent =
-                    'Agora aproxime o QR Code da ferramenta.';
+                ferramentaStatus.textContent = 'Aproxime o QR Code da ferramenta.';
             }
 
-            showWorkflowMessage(
-                'Colaborador identificado. Leia agora o QR Code da ferramenta.'
-            );
-
+            showWorkflowMessage(`✓ Colaborador ${resultado.nome} identificado. Leia a ferramenta.`);
             return true;
         };
 
@@ -294,276 +214,151 @@
         // ====================================================
 
         const identificarFerramenta = (decodedText) => {
-            const match = decodedText.match(
-                /\bID:\s*([^|]+)/i
-            );
+            const match = decodedText.match(/\bID:\s*([^|]+)/i);
 
             if (!match) {
-                showWorkflowMessage(
-                    'QR Code inválido para esta etapa. Leia o QR Code da ferramenta.'
-                );
-
+                showWorkflowMessage('QR Code inválido. Aproxime a etiqueta QR Code da ferramenta.');
                 return false;
             }
 
             const codigo = match[1].trim();
-
             if (!codigo) {
-                showWorkflowMessage(
-                    'Não foi possível identificar o código da ferramenta.'
-                );
-
+                showWorkflowMessage('Não foi possível ler o código da ferramenta.');
                 return false;
             }
 
             if (!identificadorAtual) {
-                throw new Error(
-                    'O identificador do colaborador não foi encontrado. Reinicie a identificação.'
-                );
+                throw new Error('Identificador do colaborador perdido. Reinicie a leitura.');
             }
 
             ferramentaIdentificada = true;
+            etapaAtual = 'concluido';
+            atualizarEtapasVisuais();
 
             if (ferramentaStatus) {
-                ferramentaStatus.textContent =
-                    'Ferramenta identificada com sucesso.';
+                ferramentaStatus.textContent = 'Identificada com sucesso.';
             }
-
             if (ferramentaNome) {
-                ferramentaNome.textContent =
-                    `Código: ${codigo}`;
-
+                ferramentaNome.textContent = `Código: ${codigo}`;
                 ferramentaNome.hidden = false;
             }
 
-            showWorkflowMessage(
-                'Identificação concluída. Carregando os dados da ferramenta...'
-            );
+            showWorkflowMessage('✓ Leitura concluída! Carregando ativo...');
 
-            // Envia os dois identificadores ao Django.
-            // O servidor recupera os registros e renderiza
-            // novamente a página com os dados confirmados.
-            const url = new URL(
-                workflow.dataset.scannerUrl,
-                window.location.origin
-            );
-
+            const url = new URL(workflow.dataset.scannerUrl, window.location.origin);
             url.searchParams.set('codigo', codigo);
-
-            url.searchParams.set(
-                'identificador_qr',
-                identificadorAtual
-            );
+            url.searchParams.set('identificador_qr', identificadorAtual);
 
             window.location.assign(url);
-
             return true;
         };
-
         // ====================================================
         // PROCESSAR LEITURA
         // ====================================================
-
         const handleScanSuccess = async (decodedText) => {
-            console.log('QR CODE DETECTADO:', decodedText);
-
-            if (
-                processingQRCode ||
-                !isScanning ||
-                etapaAtual === 'concluido'
-            ) {
+            if (processingQRCode || !isScanning || etapaAtual === 'concluido') {
                 return;
             }
             const agora = Date.now();
-
-            if (
-                decodedText === ultimoQRCode &&
-                agora - ultimoQRCodeTime < 2000
-            ) {
+            if (decodedText === ultimoQRCode && agora - ultimoQRCodeTime < 2000) {
                 return;
             }
-
             ultimoQRCode = decodedText;
             ultimoQRCodeTime = agora;
-
             processingQRCode = true;
-
             try {
                 if (etapaAtual === 'colaborador') {
                     await identificarColaborador(decodedText);
-
                 } else if (etapaAtual === 'ferramenta') {
-
                     if (!colaboradorIdentificado) {
-                        throw new Error(
-                            'Identifique primeiro o colaborador.'
-                        );
+                        throw new Error('Identifique primeiro o colaborador.');
                     }
-
                     identificarFerramenta(decodedText);
                 }
-
             } catch (error) {
-                console.error(
-                    'Erro ao processar QR Code:',
-                    error
-                );
-
-                showWorkflowMessage(
-                    error.message ||
-                    'Não foi possível processar o QR Code.'
-                );
-
+                console.error('Erro ao processar QR Code:', error);
+                showWorkflowMessage(error.message || 'Não foi possível processar o QR Code.');
             } finally {
                 processingQRCode = false;
             }
         };
-
         // ====================================================
         // PARAR LEITURA
         // ====================================================
-
         const stopReading = async () => {
             if (!scanner || !isScanning) return;
-
             cameraOperationInProgress = true;
             cameraToggle.disabled = true;
-
             try {
                 await scanner.stop();
                 await scanner.clear();
-
                 isScanning = false;
-
-                cameraToggle.textContent =
-                    'Iniciar leitura';
-
+                cameraToggle.textContent = 'Iniciar leitura';
+                cameraToggle.classList.remove('is-scanning');
+                cameraToggle.style.backgroundColor = '';
+                cameraToggle.style.borderColor = '';
                 showReaderMessage('');
-
             } catch (error) {
-                console.error(
-                    'Não foi possível encerrar a leitura do QR Code:',
-                    error
-                );
-
-                showReaderMessage(
-                    'Não foi possível parar a câmera. Atualize a página e tente novamente.'
-                );
-
+                console.error('Erro ao encerrar leitura:', error);
+                showReaderMessage('Não foi possível parar a câmera. Atualize a página.');
             } finally {
                 cameraOperationInProgress = false;
                 cameraToggle.disabled = false;
             }
         };
-
         // ====================================================
         // INICIAR LEITURA
         // ====================================================
-
         const startReading = async () => {
-            if (
-                cameraOperationInProgress ||
-                isScanning
-            ) {
-                return;
-            }
-
-            // Se o Django já confirmou as duas etapas,
-            // não permite iniciar uma nova identificação
-            // acidentalmente.
+            if (cameraOperationInProgress || isScanning) return;
             if (etapaAtual === 'concluido') {
-                showWorkflowMessage(
-                    'Identificação já concluída. Confira os dados e confirme a retirada.'
-                );
-
+                showWorkflowMessage('Identificação já concluída. Confira os dados e confirme a retirada.');
                 return;
             }
-
             if (!isSecureCameraContext()) {
-                showReaderMessage(
-                    'A câmera exige conexão segura (HTTPS). Você ainda pode buscar pelo código manualmente.'
-                );
-
+                showReaderMessage('A câmera exige conexão segura (HTTPS). Use a busca manual abaixo.');
                 return;
             }
-
             cameraOperationInProgress = true;
             cameraToggle.disabled = true;
-
             try {
                 await loadCameras();
-
+                localStorage.setItem(CAMERA_STORAGE_KEY, cameraSelect.value);
                 if (!scanner) {
-                    scanner = new Html5Qrcode(
-                        reader.id
-                    );
+                    scanner = new Html5Qrcode(reader.id);
                 }
-
                 await scanner.start(
                     cameraSelect.value,
-
                     {
                         fps: 10,
-
                         qrbox: (width, height) => {
-                            const size = Math.min(
-                                Math.floor(
-                                    Math.min(width, height) * 0.8
-                                ),
-                                260
-                            );
-
-                            return {
-                                width: size,
-                                height: size
-                            };
+                            const size = Math.min(Math.floor(Math.min(width, height) * 0.75), 240);
+                            return { width: size, height: size };
                         }
                     },
-
                     handleScanSuccess,
-
                     () => { }
                 );
-
                 isScanning = true;
-
-                cameraToggle.textContent =
-                    'Parar leitura';
-
+                cameraToggle.textContent = 'Parar leitura';
+                cameraToggle.classList.add('is-scanning');
+                cameraToggle.style.backgroundColor = '#dc2626';
+                cameraToggle.style.borderColor = '#dc2626';
                 showReaderMessage('');
-
-                if (etapaAtual === 'colaborador') {
-                    showWorkflowMessage(
-                        'Etapa 1: leia o QR Code do colaborador.'
-                    );
-
-                } else if (etapaAtual === 'ferramenta') {
-                    showWorkflowMessage(
-                        'Etapa 2: leia o QR Code da ferramenta.'
-                    );
-                }
-
+                showWorkflowMessage(''); // Mantém limpo enquanto aguarda leitura
             } catch (error) {
-                console.error(
-                    'Não foi possível iniciar a leitura do QR Code:',
-                    error
-                );
-
+                console.error('Erro ao iniciar leitura:', error);
                 showReaderMessage(
-                    error.message ||
-                    'Não foi possível acessar a câmera. Verifique a permissão do navegador e tente novamente.'
+                    error.message || 'Não foi possível acessar a câmera. Verifique a permissão do navegador.'
                 );
-
             } finally {
                 cameraOperationInProgress = false;
                 cameraToggle.disabled = false;
             }
         };
-
         // ====================================================
         // EVENTOS DA CÂMERA
         // ====================================================
-
         cameraToggle.addEventListener('click', () => {
             if (isScanning) {
                 stopReading();
@@ -571,154 +366,79 @@
                 startReading();
             }
         });
-
-        cameraSelect.addEventListener(
-            'change',
-            async () => {
-                if (!isScanning) return;
-
-                await stopReading();
-                await startReading();
-            }
-        );
-        // ====================================================
-        // ATALHO PARA IDENTIFICAR COLABORADOR
-        // ====================================================
-
+        cameraSelect.addEventListener('change', async () => {
+            localStorage.setItem(CAMERA_STORAGE_KEY, cameraSelect.value);
+            if (!isScanning) return;
+            await stopReading();
+            await startReading();
+        });
         if (iniciarLeituraColaborador) {
-            iniciarLeituraColaborador.addEventListener(
-                'click',
-                async () => {
-
-                    // Leva o operador até o leitor.
-                    reader.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'center'
-                    });
-
-                    // Evita iniciar uma nova leitura se a câmera
-                    // já estiver funcionando.
-                    if (!isScanning && !cameraOperationInProgress) {
-                        await startReading();
-                    }
-
+            iniciarLeituraColaborador.addEventListener('click', async () => {
+                reader.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (!isScanning && !cameraOperationInProgress) {
+                    await startReading();
                 }
-            );
+            });
         }
-
         // ====================================================
         // ESTADO INICIAL DA PÁGINA
         // ====================================================
-
+        atualizarEtapasVisuais();
         if (!isSecureCameraContext()) {
-            showReaderMessage(
-                'A câmera exige conexão segura (HTTPS). Você ainda pode buscar pelo código manualmente.'
-            );
+            showReaderMessage('A câmera exige conexão segura (HTTPS). Use a busca manual abaixo.');
         }
-
         if (identificacaoConcluida) {
-            // O Django já recuperou o colaborador e a ferramenta.
-            // Mantém o estado concluído após o redirecionamento.
             etapaAtual = 'concluido';
-
             colaboradorIdentificado = true;
             ferramentaIdentificada = true;
-
+            atualizarEtapasVisuais();
             cameraToggle.disabled = true;
             cameraToggle.textContent = 'Identificação concluída';
-
-            showWorkflowMessage(
-                'Identificação concluída. Confira os dados e informe o setor de destino.'
-            );
-
+            showWorkflowMessage('✓ Identificação concluída. Informe o setor e confirme a retirada.');
         } else if (colaboradorIdentificado) {
-            // Estado intermediário, caso exista UUID recuperado.
             etapaAtual = 'ferramenta';
-
-            showWorkflowMessage(
-                'Colaborador identificado. Leia agora o QR Code da ferramenta.'
-            );
+            atualizarEtapasVisuais();
+            showWorkflowMessage('✓ Colaborador identificado. Leia agora o QR Code da ferramenta.');
+        } else {
+            showWorkflowMessage('');
         }
-
         // ====================================================
         // CONFIRMAR RETIRADA
         // ====================================================
-
         if (retiradaForm) {
-            retiradaForm.addEventListener(
-                'submit',
-                (event) => {
-                    if (
-                        !colaboradorIdentificado ||
-                        !ferramentaIdentificada ||
-                        !identificadorAtual
-                    ) {
-                        event.preventDefault();
-
-                        showWorkflowMessage(
-                            'É necessário identificar o colaborador e a ferramenta antes de confirmar.'
-                        );
-
-                        return;
-                    }
-
-                    // Garante que o UUID guardado também
-                    // esteja no campo enviado ao Django.
-                    identificadorInput.value =
-                        identificadorAtual;
-
-                    if (isScanning) {
-                        stopReading();
-                    }
+            retiradaForm.addEventListener('submit', (event) => {
+                if (!colaboradorIdentificado || !ferramentaIdentificada || !identificadorAtual) {
+                    event.preventDefault();
+                    showWorkflowMessage('Identifique o colaborador e a ferramenta antes de confirmar.');
+                    return;
                 }
-            );
+                identificadorInput.value = identificadorAtual;
+                if (isScanning) {
+                    stopReading();
+                }
+            });
         }
     }
-
     // ========================================================
     // FILTROS DO INVENTÁRIO
     // ========================================================
-
-    const filterForm = document.querySelector(
-        '[data-filter-form]'
-    );
-
+    const filterForm = document.querySelector('[data-filter-form]');
     if (filterForm) {
-        const searchInput = filterForm.querySelector(
-            '[data-filter-search]'
-        );
-
-        const categorySelect = filterForm.querySelector(
-            '[data-filter-category]'
-        );
-
+        const searchInput = filterForm.querySelector('[data-filter-search]');
+        const categorySelect = filterForm.querySelector('[data-filter-category]');
         let searchTimeout;
-
         const submitFilters = () => {
             window.clearTimeout(searchTimeout);
-
             filterForm.requestSubmit();
         };
-
         if (searchInput) {
-            searchInput.addEventListener(
-                'input',
-                () => {
-                    window.clearTimeout(searchTimeout);
-
-                    searchTimeout = window.setTimeout(
-                        submitFilters,
-                        350
-                    );
-                }
-            );
+            searchInput.addEventListener('input', () => {
+                window.clearTimeout(searchTimeout);
+                searchTimeout = window.setTimeout(submitFilters, 350);
+            });
         }
-
         if (categorySelect) {
-            categorySelect.addEventListener(
-                'change',
-                submitFilters
-            );
+            categorySelect.addEventListener('change', submitFilters);
         }
     }
 })();
