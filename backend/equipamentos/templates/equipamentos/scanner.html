@@ -14,12 +14,12 @@
     <title>CTG AssetTrack | Gestão de ativos</title>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=12">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=14">
     <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
 
     <!-- Bibliotecas e JavaScript -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-    <script src="{% static 'equipamentos/js/scanner.js' %}?v=12" defer></script>
+    <script src="{% static 'equipamentos/js/scanner.js' %}?v=14" defer></script>
     <script src="{% static 'equipamentos/js/impressao.js' %}?v=1" defer></script>
     <script src="{% static 'equipamentos/js/portal.js' %}?v=1" defer></script>
 </head>
@@ -404,29 +404,19 @@
 
                     {% endif %}
 
-                    <!-- MANUTENÇÃO ABERTA -->
                     {% if manutencao_aberta %}
-
                     <div class="maintenance-alert" role="status">
-
                         <strong>Manutenção em aberto</strong>
-
                         <span>{{ manutencao_aberta.descricao_defeito }}</span>
-
                         <small>
-                            Registrada em
-                            {{ manutencao_aberta.registrada_em|date:"d/m/Y H:i" }}
-
+                            Registrada em {{ manutencao_aberta.registrada_em|date:"d/m/Y H:i" }}
                             {% if manutencao_aberta.registrada_por %}
-                            por
-                            {{
+                            por {{
                             manutencao_aberta.registrada_por.get_full_name|default:manutencao_aberta.registrada_por.get_username
                             }}
                             {% endif %}
                         </small>
-
                     </div>
-
                     {% endif %}
 
                     <!-- AÇÕES COM PERMISSÃO -->
@@ -473,6 +463,7 @@
 
                         <input id="setor" name="setor" type="text" maxlength="100"
                             placeholder="Informe o setor de destino" autocomplete="off" required>
+
                         <p id="retirada-feedback" class="reader-message" role="status" aria-live="polite" hidden></p>
 
                         <button class="button button-primary" id="confirmar-retirada" type="submit" {% if not
@@ -481,8 +472,7 @@
                         </button>
 
                         <p class="helper-text">
-                            Confira o colaborador, a ferramenta e o setor
-                            antes de confirmar a movimentação.
+                            Confira o colaborador, a ferramenta e o setor antes de confirmar a movimentação.
                         </p>
 
                     </form>
