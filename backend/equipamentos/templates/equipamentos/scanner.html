@@ -14,12 +14,12 @@
     <title>CTG AssetTrack | Gestão de ativos</title>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=20">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=22">
     <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
 
     <!-- Bibliotecas e JavaScript -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-    <script src="{% static 'equipamentos/js/scanner.js' %}?v=20" defer></script>
+    <script src="{% static 'equipamentos/js/scanner.js' %}?v=22" defer></script>
     <script src="{% static 'equipamentos/js/impressao.js' %}?v=1" defer></script>
     <script src="{% static 'equipamentos/js/portal.js' %}?v=1" defer></script>
 </head>
@@ -424,11 +424,6 @@
                             value="{% if colaborador_identificado %}{{ colaborador_identificado.identificador_qr }}{% endif %}">
 
                         <div class="identified-person">
-                            <span class="eyebrow">COLABORADOR IDENTIFICADO</span>
-                            <strong id="retirada-colaborador-nome">
-                                {% if colaborador_identificado %}{{ colaborador_identificado.nome }}{% else %}Aguardando
-                                leitura do QR Code{% endif %}
-                            </strong>
                             {% if not colaborador_identificado %}
                             <button type="button" id="iniciar-leitura-colaborador" class="button button-light">
                                 📷 Ler QR Code do colaborador
@@ -437,7 +432,7 @@
 
                             <div class="input-action qr-reader-inline">
                                 <input type="text" id="manual-colaborador-id"
-                                    placeholder="Ou cole o ID / Matrícula do colaborador">
+                                    placeholder="Ou cole o ID do colaborador (ex: 37e74253...)">
                                 <button type="button" id="btn-validar-manual"
                                     class="button button-light">Validar</button>
                             </div>
