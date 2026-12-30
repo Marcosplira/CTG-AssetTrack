@@ -1928,41 +1928,27 @@ td small {
 
 .scroll-top-button {
     position: fixed;
-
     right: 24px;
-    bottom: 84px;
-
+    bottom: 90px;
     z-index: 999;
-
     display: grid;
-
     width: 48px;
     height: 48px;
-
     place-items: center;
-
     border: none;
     border-radius: 50%;
-
     color: #ffffff;
     background: var(--navy);
-
     font-size: 25px;
     font-weight: bold;
-
     cursor: pointer;
-
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
-
-    transition:
-        background 0.2s ease,
-        transform 0.2s ease;
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .scroll-top-button:hover {
     color: #ffffff;
     background: #1b527d;
-
     transform: translateY(-3px);
 }
 
@@ -1971,16 +1957,10 @@ td small {
     outline-offset: 4px;
 }
 
-.scroll-top-button[hidden] {
-    display: none;
-}
-
 @media (max-width: 600px) {
-
     .scroll-top-button {
         right: 16px;
-        bottom: 16px;
-
+        bottom: 86px;
         width: 44px;
         height: 44px;
     }
@@ -2006,11 +1986,6 @@ td small {
 .identified-tool .eyebrow {
     margin: 0;
 }
-
-.scroll-top-button {
-    bottom: 90px !important;
-}
-
 
 /* ==========================================================
    27. MOVIMENTO REDUZIDO
