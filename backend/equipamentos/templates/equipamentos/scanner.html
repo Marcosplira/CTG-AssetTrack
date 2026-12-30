@@ -408,8 +408,8 @@
                         <span>{{ manutencao_aberta.descricao_defeito }}</span>
                         <small>
                             Registrada em {{ manutencao_aberta.registrada_em|date:"d/m/Y H:i" }}
-                            {% if manutencao_aberta.registrada_por %}por {{ manutencao_aberta.registrada_por.username
-                            }}{% endif %}
+                            {% if manutencao_aberta.registrada_por %}por {{ manutencao_aberta.registrada_por.username}}
+                            {% endif %}
                         </small>
                     </div>
                     {% endif %}
@@ -496,6 +496,7 @@
                         Administração.</p>
                     {% endif %}
                     {% endif %}
+
                     {% else %}
                     <p class="helper-text">Sua conta possui acesso de consulta. As movimentações exigem permissão de
                         alteração de ferramentas.</p>
