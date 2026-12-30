@@ -445,9 +445,7 @@
 
                         <input type="hidden" name="identificador_qr" id="identificador-qr"
                             value="{% if colaborador_identificado %}{{ colaborador_identificado.identificador_qr }}{% endif %}">
-
                         <div class="identified-person">
-
                             <span class="eyebrow">COLABORADOR IDENTIFICADO</span>
 
                             <strong id="retirada-colaborador-nome">
@@ -458,6 +456,11 @@
                                 {% endif %}
                             </strong>
 
+                            {% if not colaborador_identificado %}
+                            <button type="button" class="button button-light" id="iniciar-leitura-colaborador">
+                                📷 Ler QR Code do colaborador
+                            </button>
+                            {% endif %}
                         </div>
 
                         <div class="identified-tool">
@@ -622,7 +625,7 @@
                             <option value="">Todas</option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
                             {% endfor %}

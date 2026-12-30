@@ -48,6 +48,14 @@
     );
 
     // ========================================================
+    // BOTÃO DE LEITURA DO QR CODE DO COLABORADOR
+    // ========================================================
+
+    const iniciarLeituraColaborador = document.getElementById(
+        'iniciar-leitura-colaborador'
+    );
+
+    // ========================================================
     // LEITOR E IDENTIFICAÇÃO POR QR CODE
     // ========================================================
 
@@ -573,6 +581,30 @@
                 await startReading();
             }
         );
+        // ====================================================
+        // ATALHO PARA IDENTIFICAR COLABORADOR
+        // ====================================================
+
+        if (iniciarLeituraColaborador) {
+            iniciarLeituraColaborador.addEventListener(
+                'click',
+                async () => {
+
+                    // Leva o operador até o leitor.
+                    reader.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+
+                    // Evita iniciar uma nova leitura se a câmera
+                    // já estiver funcionando.
+                    if (!isScanning && !cameraOperationInProgress) {
+                        await startReading();
+                    }
+
+                }
+            );
+        }
 
         // ====================================================
         // ESTADO INICIAL DA PÁGINA
