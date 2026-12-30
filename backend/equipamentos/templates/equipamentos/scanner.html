@@ -311,78 +311,63 @@
                 </div>
 
 
-                <!-- ETAPAS DA IDENTIFICAÇÃO -->
-                <div class="qr-workflow" id="qr-workflow" data-api-colaborador="{% url 'api_colaborador_qr' %}"
-                    data-scanner-url="{% url 'scanner' %}"
-                    data-identificacao-concluida="{% if identificacao_qr_concluida %}true{% else %}false{% endif %}">
+                <p class="eyebrow">
+                    PROCESSO DE IDENTIFICAÇÃO
+                </p>
 
-                    <p class="eyebrow">
-                        PROCESSO DE IDENTIFICAÇÃO
-                    </p>
+                <!-- ETAPA 1: COLABORADOR -->
+                <div class="qr-workflow-step" id="qr-step-colaborador">
 
-                    <!-- ETAPA 1: COLABORADOR -->
-                    <div class="qr-workflow-step" id="qr-step-colaborador">
+                    <span class="qr-step-number">1</span>
 
-                        <span class="qr-step-number">1</span>
+                    <div>
+                        <strong>Identificar colaborador</strong>
 
-                        <div>
-                            <strong>Identificar colaborador</strong>
+                        <p id="qr-colaborador-status" aria-live="polite">
+                            {% if colaborador_identificado %}
+                            Colaborador identificado com sucesso.
+                            {% else %}
+                            Inicie a leitura e aproxime o QR Code do colaborador.
+                            {% endif %}
+                        </p>
 
-                            <p id="qr-colaborador-status" aria-live="polite">
-                                {% if colaborador_identificado %}
-                                Colaborador identificado com sucesso.
-                                {% else %}
-                                Inicie a leitura e aproxime o QR Code do colaborador.
-                                {% endif %}
-                            </p>
-
-                            <strong id="qr-colaborador-nome" class="qr-identified-name" {% if not
-                                colaborador_identificado %}hidden{% endif %}>
-                                {% if colaborador_identificado %}
-                                {{ colaborador_identificado.nome }}
-                                {% endif %}
-                            </strong>
-                        </div>
-
+                        {% if colaborador_identificado %}
+                        <strong id="qr-colaborador-nome" class="qr-identified-name">
+                            {{ colaborador_identificado.nome }}
+                        </strong>
+                        {% endif %}
                     </div>
-
-                    <!-- ETAPA 2: FERRAMENTA -->
-                    <div class="qr-workflow-step" id="qr-step-ferramenta">
-
-                        <span class="qr-step-number">2</span>
-
-                        <div>
-                            <strong>Identificar ferramenta</strong>
-
-                            <p id="qr-ferramenta-status" aria-live="polite">
-                                {% if identificacao_qr_concluida %}
-                                Ferramenta identificada com sucesso.
-                                {% elif colaborador_identificado %}
-                                Aguardando leitura do QR Code da ferramenta.
-                                {% else %}
-                                Aguardando a identificação do colaborador.
-                                {% endif %}
-                            </p>
-
-                            <strong id="qr-ferramenta-nome" class="qr-identified-name" {% if not
-                                identificacao_qr_concluida %}hidden{% endif %}>
-                                {% if identificacao_qr_concluida %}
-                                {{ ferramenta.nome }} — {{ ferramenta.codigo_identificacao }}
-                                {% endif %}
-                            </strong>
-                        </div>
-
-                    </div>
-
-                    <p id="qr-workflow-message" class="reader-message" role="status" aria-live="polite"></p>
 
                 </div>
 
+                <!-- ETAPA 2: FERRAMENTA -->
+                <div class="qr-workflow-step" id="qr-step-ferramenta">
 
-                <p class="helper-text">
-                    O processo começa pela identificação do colaborador.
-                    Em seguida, leia o QR Code da ferramenta.
-                </p>
+                    <span class="qr-step-number">2</span>
+
+                    <div>
+                        <strong>Identificar ferramenta</strong>
+
+                        <p id="qr-ferramenta-status" aria-live="polite">
+                            {% if identificacao_qr_concluida %}
+                            Ferramenta identificada com sucesso.
+                            {% elif colaborador_identificado %}
+                            Aguardando leitura do QR Code da ferramenta.
+                            {% else %}
+                            Aguardando a identificação do colaborador.
+                            {% endif %}
+                        </p>
+
+                        {% if identificacao_qr_concluida %}
+                        <strong id="qr-ferramenta-nome" class="qr-identified-name">
+                            {{ ferramenta.nome }} — {{ ferramenta.codigo_identificacao }}
+                        </strong>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <p id="qr-workflow-message" class="reader-message" role="status" aria-live="polite"></p>
                 <!-- BUSCA MANUAL -->
                 <form method="get" action="{% url 'scanner' %}" class="lookup-form" role="search">
 
@@ -717,7 +702,6 @@
                     {% endif %}
 
                     {% endif %}
-
 
                     {% else %}
 
