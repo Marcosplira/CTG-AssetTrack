@@ -658,7 +658,7 @@
                             <option value="">Todas</option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
                             {% endfor %}
