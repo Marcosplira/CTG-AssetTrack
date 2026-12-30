@@ -357,6 +357,8 @@
         // ====================================================
 
         const handleScanSuccess = async (decodedText) => {
+            console.log('QR CODE DETECTADO:', decodedText);
+
             if (
                 processingQRCode ||
                 !isScanning ||
@@ -364,7 +366,6 @@
             ) {
                 return;
             }
-
             const agora = Date.now();
 
             if (
@@ -513,7 +514,7 @@
 
                     handleScanSuccess,
 
-                    () => {}
+                    () => { }
                 );
 
                 isScanning = true;

@@ -312,8 +312,7 @@
 
                 <div id="qr-workflow" data-api-colaborador="{% url 'api_colaborador_qr' %}"
                     data-scanner-url="{% url 'scanner' %}"
-                    data-identificacao-concluida="{{ identificacao_qr_concluida|yesno:'true,false' }}"
-                    >
+                    data-identificacao-concluida="{{ identificacao_qr_concluida|yesno:'true,false' }}">
 
                     <p class="eyebrow">
                         PROCESSO DE IDENTIFICAÇÃO
@@ -335,9 +334,10 @@
                                 {% endif %}
                             </p>
 
-                            {% if colaborador_identificado %}
-                            <strong id="qr-colaborador-nome" class="qr-identified-name">
+                            <strong id="qr-colaborador-nome" class="qr-identified-name" hidden>
+                                {% if colaborador_identificado %}
                                 {{ colaborador_identificado.nome }}
+                                {% endif %}
                             </strong>
                             {% endif %}
                         </div>
@@ -361,10 +361,10 @@
                                 Aguardando a identificação do colaborador.
                                 {% endif %}
                             </p>
-
-                            {% if identificacao_qr_concluida %}
-                            <strong id="qr-ferramenta-nome" class="qr-identified-name">
+                            <strong id="qr-ferramenta-nome" class="qr-identified-name" hidden>
+                                {% if identificacao_qr_concluida %}
                                 {{ ferramenta.nome }} — {{ ferramenta.codigo_identificacao }}
+                                {% endif %}
                             </strong>
                             {% endif %}
                         </div>
@@ -372,282 +372,231 @@
                     </div>
 
                     <p id="qr-workflow-message" class="reader-message" role="status" aria-live="polite"></p>
+                </div>
+                <!-- BUSCA MANUAL -->
+                <form method="get" action="{% url 'scanner' %}" class="lookup-form" role="search">
+
+                    <label for="codigo">
+                        Ou digite o código manualmente
+                    </label>
+
+                    <div class="input-action">
+
+                        <input id="codigo" name="codigo" type="search" maxlength="100" placeholder="Ex.: FUR-01"
+                            value="{{ ferramenta.codigo_identificacao|default:'' }}" autocomplete="off" required>
+
+                        <button class="button button-primary" type="submit">
+                            Buscar
+                        </button>
+
                     </div>
-                    <!-- BUSCA MANUAL -->
-                    <form method="get" action="{% url 'scanner' %}" class="lookup-form" role="search">
 
-                        <label for="codigo">
-                            Ou digite o código manualmente
-                        </label>
+                </form>
 
-                        <div class="input-action">
 
-                            <input id="codigo" name="codigo" type="search" maxlength="100" placeholder="Ex.: FUR-01"
-                                value="{{ ferramenta.codigo_identificacao|default:'' }}" autocomplete="off" required>
 
-                            <button class="button button-primary" type="submit">
-                                Buscar
-                            </button>
+                <!-- FERRAMENTA SELECIONADA -->
+                {% if ferramenta %}
+
+                <div class="asset-detail">
+
+                    <a class="asset-back-link" href="#inventario">
+                        ← Voltar ao inventário
+                    </a>
+
+                    <!-- IDENTIFICAÇÃO DO ATIVO -->
+                    <div class="asset-title">
+
+                        <div>
+                            <span class="eyebrow">
+                                ATIVO SELECIONADO
+                            </span>
+
+                            <h3>
+                                {{ ferramenta.nome }}
+                            </h3>
+
+                            <p>
+                                {{ ferramenta.codigo_identificacao }}
+                                · Patrimônio
+                                {{ ferramenta.numero_patrimonio }}
+                            </p>
+                        </div>
+
+                        <span class="status-badge status-{{ ferramenta.situacao|lower }}">
+                            {{ ferramenta.get_situacao_display }}
+                        </span>
+
+                    </div>
+
+                    <!-- FICHA COMPLETA -->
+                    <a class="asset-sheet-link" href="{% url 'ficha_ferramenta' ferramenta.id %}">
+                        Abrir ficha completa do ativo
+                    </a>
+
+                    <!-- INFORMAÇÕES DO ATIVO -->
+                    <dl class="asset-facts">
+
+                        <div>
+                            <dt>Categoria</dt>
+                            <dd>{{ ferramenta.categoria }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Marca / modelo</dt>
+                            <dd>{{ ferramenta.marca_modelo }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Conservação</dt>
+                            <dd>{{ ferramenta.estado_conservacao }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Localização</dt>
+                            <dd>{{ ferramenta.localizacao }}</dd>
+                        </div>
+
+                        <div>
+                            <dt>Responsável</dt>
+                            <dd>
+                                {{ ferramenta.responsavel|default:"Almoxarifado" }}
+                            </dd>
+                        </div>
+
+                    </dl>
+
+                    <!-- ETIQUETA QR CODE -->
+                    {% if ferramenta.qr_code %}
+
+                    <div class="asset-label">
+
+                        <img class="asset-qr" src="{{ ferramenta.qr_code.url }}"
+                            alt="QR Code de {{ ferramenta.codigo_identificacao }}">
+
+                        <div class="asset-label-copy">
+
+                            <strong>
+                                CTG AssetTrack
+                            </strong>
+
+                            <h4>
+                                {{ ferramenta.nome }}
+                            </h4>
+
+                            <p>
+                                Código:
+                                {{ ferramenta.codigo_identificacao }}
+                            </p>
+
+                            <p>
+                                Patrimônio:
+                                {{ ferramenta.numero_patrimonio }}
+                            </p>
 
                         </div>
+
+                    </div>
+
+                    <button class="button button-label" type="button" data-print>
+                        Imprimir etiqueta
+                    </button>
+
+                    <p class="label-hint">
+                        Formato 80 × 50 mm.
+                        Confira a escala na impressão.
+                    </p>
+
+                    {% endif %}
+
+                    <!-- MANUTENÇÃO ABERTA -->
+                    {% if manutencao_aberta %}
+
+                    <div class="maintenance-alert" role="status">
+
+                        <strong>
+                            Manutenção em aberto
+                        </strong>
+
+                        <span>
+                            {{ manutencao_aberta.descricao_defeito }}
+                        </span>
+
+                        <small>
+                            Registrada em
+                            {{ manutencao_aberta.registrada_em|date:"d/m/Y H:i" }}
+
+                            {% if manutencao_aberta.registrada_por %}
+                            por
+                            {{
+                            manutencao_aberta.registrada_por.get_full_name|default:manutencao_aberta.registrada_por.get_username
+                            }}
+                            {% endif %}
+                        </small>
+
+                    </div>
+
+                    {% endif %}
+
+                    <!-- AÇÕES COM PERMISSÃO -->
+                    {% if pode_movimentar %}
+
+                    <!-- RETIRADA -->
+                    {% if ferramenta.situacao == 'DISPONIVEL' %}
+
+                    <form method="post" action="{% url 'scanner' %}" class="movement-form" id="retirada-form">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
+                        <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
+                        <input type="hidden" name="acao" value="retirar">
+
+                        <input type="hidden" name="identificador_qr" id="identificador-qr"
+                            value="{% if colaborador_identificado %}{{ colaborador_identificado.identificador_qr }}{% endif %}">
+
+                        <div class="identified-person">
+                            <span class="eyebrow">COLABORADOR IDENTIFICADO</span>
+
+                            <strong id="retirada-colaborador-nome">
+                                {% if colaborador_identificado %}
+                                {{ colaborador_identificado.nome }}
+                                {% else %}
+                                Aguardando leitura do QR Code
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div class="identified-tool">
+                            <span class="eyebrow">FERRAMENTA SELECIONADA</span>
+
+                            <strong>{{ ferramenta.nome }}</strong>
+
+                            <small>
+                                Código: {{ ferramenta.codigo_identificacao }}
+                            </small>
+                        </div>
+
+                        <label for="setor">Setor de destino</label>
+
+                        <input id="setor" name="setor" type="text" maxlength="100"
+                            placeholder="Informe o setor de destino" autocomplete="off" required>
+
+                        <button class="button button-primary" id="confirmar-retirada" type="submit" {% if not
+                            identificacao_qr_concluida %}disabled{% endif %}>
+                            Confirmar retirada
+                        </button>
+
+                        <p class="helper-text">
+                            Confira o colaborador, a ferramenta e o setor
+                            antes de confirmar a movimentação.
+                        </p>
 
                     </form>
 
+                    <details class="maintenance-action">
 
-                    <!-- FERRAMENTA SELECIONADA -->
-                    {% if ferramenta %}
-
-                    <div class="asset-detail">
-
-                        <a class="asset-back-link" href="#inventario">
-                            ← Voltar ao inventário
-                        </a>
-
-
-                        <!-- IDENTIFICAÇÃO DO ATIVO -->
-                        <div class="asset-title">
-
-                            <div>
-                                <span class="eyebrow">
-                                    ATIVO SELECIONADO
-                                </span>
-
-                                <h3>
-                                    {{ ferramenta.nome }}
-                                </h3>
-
-                                <p>
-                                    {{ ferramenta.codigo_identificacao }}
-                                    · Patrimônio
-                                    {{ ferramenta.numero_patrimonio }}
-                                </p>
-                            </div>
-
-                            <span class="status-badge status-{{ ferramenta.situacao|lower }}">
-                                {{ ferramenta.get_situacao_display }}
-                            </span>
-
-                        </div>
-
-
-                        <!-- FICHA COMPLETA -->
-                        <a class="asset-sheet-link" href="{% url 'ficha_ferramenta' ferramenta.id %}">
-                            Abrir ficha completa do ativo
-                        </a>
-
-
-                        <!-- INFORMAÇÕES DO ATIVO -->
-                        <dl class="asset-facts">
-
-                            <div>
-                                <dt>Categoria</dt>
-                                <dd>{{ ferramenta.categoria }}</dd>
-                            </div>
-
-                            <div>
-                                <dt>Marca / modelo</dt>
-                                <dd>{{ ferramenta.marca_modelo }}</dd>
-                            </div>
-
-                            <div>
-                                <dt>Conservação</dt>
-                                <dd>{{ ferramenta.estado_conservacao }}</dd>
-                            </div>
-
-                            <div>
-                                <dt>Localização</dt>
-                                <dd>{{ ferramenta.localizacao }}</dd>
-                            </div>
-
-                            <div>
-                                <dt>Responsável</dt>
-                                <dd>
-                                    {{ ferramenta.responsavel|default:"Almoxarifado" }}
-                                </dd>
-                            </div>
-
-                        </dl>
-
-
-                        <!-- ETIQUETA QR CODE -->
-                        {% if ferramenta.qr_code %}
-
-                        <div class="asset-label">
-
-                            <img class="asset-qr" src="{{ ferramenta.qr_code.url }}"
-                                alt="QR Code de {{ ferramenta.codigo_identificacao }}">
-
-                            <div class="asset-label-copy">
-
-                                <strong>
-                                    CTG AssetTrack
-                                </strong>
-
-                                <h4>
-                                    {{ ferramenta.nome }}
-                                </h4>
-
-                                <p>
-                                    Código:
-                                    {{ ferramenta.codigo_identificacao }}
-                                </p>
-
-                                <p>
-                                    Patrimônio:
-                                    {{ ferramenta.numero_patrimonio }}
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <button class="button button-label" type="button" data-print>
-                            Imprimir etiqueta
-                        </button>
-
-                        <p class="label-hint">
-                            Formato 80 × 50 mm.
-                            Confira a escala na impressão.
-                        </p>
-
-                        {% endif %}
-
-
-                        <!-- MANUTENÇÃO ABERTA -->
-                        {% if manutencao_aberta %}
-
-                        <div class="maintenance-alert" role="status">
-
-                            <strong>
-                                Manutenção em aberto
-                            </strong>
-
-                            <span>
-                                {{ manutencao_aberta.descricao_defeito }}
-                            </span>
-
-                            <small>
-                                Registrada em
-                                {{ manutencao_aberta.registrada_em|date:"d/m/Y H:i" }}
-
-                                {% if manutencao_aberta.registrada_por %}
-                                por
-                                {{
-                                manutencao_aberta.registrada_por.get_full_name|default:manutencao_aberta.registrada_por.get_username
-                                }}
-                                {% endif %}
-                            </small>
-
-                        </div>
-
-                        {% endif %}
-
-
-                        <!-- AÇÕES COM PERMISSÃO -->
-                        {% if pode_movimentar %}
-
-                        <!-- RETIRADA -->
-                        {% if ferramenta.situacao == 'DISPONIVEL' %}
-
-                        <form method="post" action="{% url 'scanner' %}" class="movement-form" id="retirada-form">
-
-                            {% csrf_token %}
-
-                            <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
-                            <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
-                            <input type="hidden" name="acao" value="retirar">
-
-                            <input type="hidden" name="identificador_qr" id="identificador-qr"
-                                value="{% if colaborador_identificado %}{{ colaborador_identificado.identificador_qr }}{% endif %}">
-
-                            <div class="identified-person">
-                                <span class="eyebrow">COLABORADOR IDENTIFICADO</span>
-
-                                <strong id="retirada-colaborador-nome">
-                                    {% if colaborador_identificado %}
-                                    {{ colaborador_identificado.nome }}
-                                    {% else %}
-                                    Aguardando leitura do QR Code
-                                    {% endif %}
-                                </strong>
-                            </div>
-
-                            <div class="identified-tool">
-                                <span class="eyebrow">FERRAMENTA SELECIONADA</span>
-
-                                <strong>{{ ferramenta.nome }}</strong>
-
-                                <small>
-                                    Código: {{ ferramenta.codigo_identificacao }}
-                                </small>
-                            </div>
-
-                            <label for="setor">Setor de destino</label>
-
-                            <input id="setor" name="setor" type="text" maxlength="100"
-                                placeholder="Informe o setor de destino" autocomplete="off" required>
-
-                            <button class="button button-primary" id="confirmar-retirada" type="submit" {% if not
-                                identificacao_qr_concluida %}disabled{% endif %}>
-                                Confirmar retirada
-                            </button>
-
-                            <p class="helper-text">
-                                Confira o colaborador, a ferramenta e o setor
-                                antes de confirmar a movimentação.
-                            </p>
-
-                        </form>
-
-                        <details class="maintenance-action">
-
-                            <summary>Enviar para manutenção</summary>
-
-                            <form method="post" action="{% url 'scanner' %}" class="movement-form">
-
-                                {% csrf_token %}
-
-                                <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
-                                <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
-                                <input type="hidden" name="acao" value="manutencao">
-
-                                <label for="descricao-defeito">
-                                    Defeito ou motivo
-                                </label>
-
-                                <textarea id="descricao-defeito" name="descricao_defeito" maxlength="500" rows="3"
-                                    required></textarea>
-
-                                <button class="button button-maintenance" type="submit">
-                                    Confirmar envio
-                                </button>
-
-                            </form>
-
-                        </details>
-
-                        {% elif ferramenta.situacao == 'EMPRESTADA' %}
-
-                        <!-- DEVOLUÇÃO -->
-                        <form method="post" action="{% url 'scanner' %}" class="movement-form">
-
-                            {% csrf_token %}
-
-                            <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
-                            <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
-                            <input type="hidden" name="acao" value="devolver">
-
-                            <button class="button button-return" type="submit">
-                                Registrar devolução
-                            </button>
-
-                        </form>
-
-                        {% elif ferramenta.situacao == 'MANUTENCAO' %}
-
-                        <!-- CONCLUSÃO DA MANUTENÇÃO -->
-                        {% if manutencao_aberta %}
+                        <summary>Enviar para manutenção</summary>
 
                         <form method="post" action="{% url 'scanner' %}" class="movement-form">
 
@@ -655,264 +604,317 @@
 
                             <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
                             <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
-                            <input type="hidden" name="acao" value="liberar_manutencao">
+                            <input type="hidden" name="acao" value="manutencao">
 
-                            <label for="observacao-conclusao">
-                                Serviço realizado (opcional)
+                            <label for="descricao-defeito">
+                                Defeito ou motivo
                             </label>
 
-                            <textarea id="observacao-conclusao" name="observacao_conclusao" maxlength="500"
-                                rows="2"></textarea>
+                            <textarea id="descricao-defeito" name="descricao_defeito" maxlength="500" rows="3"
+                                required></textarea>
 
-                            <button class="button button-return" type="submit">
-                                Concluir e liberar
+                            <button class="button button-maintenance" type="submit">
+                                Confirmar envio
                             </button>
 
                         </form>
 
-                        {% else %}
+                    </details>
 
-                        <p class="maintenance-warning">
-                            Não há registro aberto para esta manutenção.
-                            Verifique com a Administração.
+                    {% elif ferramenta.situacao == 'EMPRESTADA' %}
+
+                    <!-- DEVOLUÇÃO -->
+                    <form method="post" action="{% url 'scanner' %}" class="movement-form">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
+                        <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
+                        <input type="hidden" name="acao" value="devolver">
+
+                        <button class="button button-return" type="submit">
+                            Registrar devolução
+                        </button>
+
+                    </form>
+
+                    {% elif ferramenta.situacao == 'MANUTENCAO' %}
+
+                    <!-- CONCLUSÃO DA MANUTENÇÃO -->
+                    {% if manutencao_aberta %}
+
+                    <form method="post" action="{% url 'scanner' %}" class="movement-form">
+
+                        {% csrf_token %}
+
+                        <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
+                        <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
+                        <input type="hidden" name="acao" value="liberar_manutencao">
+
+                        <label for="observacao-conclusao">
+                            Serviço realizado (opcional)
+                        </label>
+
+                        <textarea id="observacao-conclusao" name="observacao_conclusao" maxlength="500"
+                            rows="2"></textarea>
+
+                        <button class="button button-return" type="submit">
+                            Concluir e liberar
+                        </button>
+
+                    </form>
+
+                    {% else %}
+
+                    <p class="maintenance-warning">
+                        Não há registro aberto para esta manutenção.
+                        Verifique com a Administração.
+                    </p>
+
+                    {% endif %}
+
+                    {% endif %}
+
+                    {% else %}
+
+                    <p class="helper-text">
+                        Sua conta possui acesso de consulta.
+                        As movimentações exigem permissão
+                        de alteração de ferramentas.
+                    </p>
+
+                    {% endif %}
+
+                </div>
+                <!-- FECHAMENTO DO ASSET-DETAIL -->
+
+
+            </article>
+            <!-- FECHAMENTO DO SCANNER-PANEL -->
+
+            <!-- INVENTÁRIO -->
+            <article class="panel inventory-panel" id="inventario">
+
+                <div class="panel-heading inventory-heading">
+
+                    <div>
+                        <p class="eyebrow">
+                            VISÃO GERAL
                         </p>
 
-                        {% endif %}
+                        <h2>
+                            Inventário
+                        </h2>
+                    </div>
 
-                        {% endif %}
+                    <span class="result-count">
+                        {{ pagina.paginator.count }}
+                        resultado{{ pagina.paginator.count|pluralize:"s" }}
+                    </span>
 
-                        {% else %}
+                </div>
 
-                        <p class="helper-text">
-                            Sua conta possui acesso de consulta.
-                            As movimentações exigem permissão
-                            de alteração de ferramentas.
-                        </p>
-
-                        {% endif %}
-                        <!-- INVENTÁRIO -->
-                        <article class="panel inventory-panel" id="inventario">
-
-                            <div class="panel-heading inventory-heading">
-
-                                <div>
-                                    <p class="eyebrow">
-                                        VISÃO GERAL
-                                    </p>
-
-                                    <h2>
-                                        Inventário
-                                    </h2>
-                                </div>
-
-                                <span class="result-count">
-                                    {{ pagina.paginator.count }}
-                                    resultado{{ pagina.paginator.count|pluralize:"s" }}
-                                </span>
-
-                            </div>
+                <!-- AQUI CONTINUA O SEU FORMULÁRIO DE FILTROS DO INVENTÁRIO -->
 
 
-                            <!-- FILTROS DO INVENTÁRIO -->
-                            <form method="get" action="{% url 'scanner' %}" class="filter-form" id="inventory-filter"
-                                data-filter-form role="search">
+                <!-- FILTROS DO INVENTÁRIO -->
+                <form method="get" action="{% url 'scanner' %}" class="filter-form" id="inventory-filter"
+                    data-filter-form role="search">
 
-                                <label class="search-field" for="filtro-busca">
-                                    <span>Buscar</span>
+                    <label class="search-field" for="filtro-busca">
+                        <span>Buscar</span>
 
-                                    <input id="filtro-busca" name="q" type="search" value="{{ busca }}"
-                                        placeholder="Código, nome, patrimônio..." data-filter-search>
-                                </label>
-
-
-                                <label for="filtro-categoria">
-                                    <span>Categoria</span>
-
-                                    <select id="filtro-categoria" name="categoria" data-filter-category>
-
-                                        <option value="">
-                                            Todas
-                                        </option>
-
-                                        {% for categoria in categorias %}
-                                        <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{%
-                                            endif %}>
-                                            {{ categoria }}
-                                        </option>
-                                        {% endfor %}
-
-                                    </select>
-                                </label>
+                        <input id="filtro-busca" name="q" type="search" value="{{ busca }}"
+                            placeholder="Código, nome, patrimônio..." data-filter-search>
+                    </label>
 
 
-                                <!-- LIMPAR FILTROS -->
-                                {% if busca or situacao_filtro or categoria_filtro %}
+                    <label for="filtro-categoria">
+                        <span>Categoria</span>
 
-                                <a class="clear-filters" href="{% url 'scanner' %}">
-                                    Limpar filtros
-                                </a>
+                        <select id="filtro-categoria" name="categoria" data-filter-category>
 
-                                {% endif %}
+                            <option value="">
+                                Todas
+                            </option>
+
+                            {% for categoria in categorias %}
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
+                                {{ categoria }}
+                            </option>
+                            {% endfor %}
+
+                        </select>
+                    </label>
 
 
-                                <!-- FILTROS POR SITUAÇÃO -->
-                                <div class="quick-filters">
+                    <!-- LIMPAR FILTROS -->
+                    {% if busca or situacao_filtro or categoria_filtro %}
 
-                                    <span class="quick-filter-label">
-                                        Situação
+                    <a class="clear-filters" href="{% url 'scanner' %}">
+                        Limpar filtros
+                    </a>
+
+                    {% endif %}
+
+
+                    <!-- FILTROS POR SITUAÇÃO -->
+                    <div class="quick-filters">
+
+                        <span class="quick-filter-label">
+                            Situação
+                        </span>
+
+                        <div class="quick-filter-buttons" data-situation-filters role="group"
+                            aria-label="Filtrar inventário por situação">
+
+                            <button class="quick-filter-button" type="submit" name="situacao" value="" data-situation=""
+                                aria-pressed="{% if not situacao_filtro %}true{% else %}false{% endif %}">
+                                Todas
+                            </button>
+
+                            <button class="quick-filter-button" type="submit" name="situacao" value="DISPONIVEL"
+                                data-situation="DISPONIVEL"
+                                aria-pressed="{% if situacao_filtro == 'DISPONIVEL' %}true{% else %}false{% endif %}">
+                                Disponíveis
+                            </button>
+
+                            <button class="quick-filter-button" type="submit" name="situacao" value="EMPRESTADA"
+                                data-situation="EMPRESTADA"
+                                aria-pressed="{% if situacao_filtro == 'EMPRESTADA' %}true{% else %}false{% endif %}">
+                                Emprestadas
+                            </button>
+
+                            <button class="quick-filter-button" type="submit" name="situacao" value="MANUTENCAO"
+                                data-situation="MANUTENCAO"
+                                aria-pressed="{% if situacao_filtro == 'MANUTENCAO' %}true{% else %}false{% endif %}">
+                                Em manutenção
+                            </button>
+
+                            <button class="quick-filter-button" type="submit" name="situacao" value="BAIXADA"
+                                data-situation="BAIXADA"
+                                aria-pressed="{% if situacao_filtro == 'BAIXADA' %}true{% else %}false{% endif %}">
+                                Baixadas
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </form>
+
+
+                <p class="filter-feedback" data-filter-feedback aria-live="polite">
+                    Os filtros são aplicados ao inventário completo.
+                </p>
+
+
+                <!-- TABELA DO INVENTÁRIO -->
+                <div class="table-scroll">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th scope="col">Ativo</th>
+                                <th scope="col">Patrimônio</th>
+                                <th scope="col">Localização</th>
+                                <th scope="col">Responsável</th>
+                                <th scope="col">Situação</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in ferramentas %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>{{ item.nome }}</strong>
+                                    <small>{{ item.codigo_identificacao }}</small>
+                                </td>
+
+                                <td>
+                                    {{ item.numero_patrimonio }}
+                                </td>
+
+                                <td>
+                                    {{ item.localizacao }}
+                                </td>
+
+                                <td>
+                                    {{ item.responsavel|default:"Almoxarifado" }}
+                                </td>
+
+                                <td>
+                                    <span class="status-badge status-{{ item.situacao|lower }}">
+                                        {{ item.get_situacao_display }}
                                     </span>
+                                </td>
 
-                                    <div class="quick-filter-buttons" data-situation-filters role="group"
-                                        aria-label="Filtrar inventário por situação">
+                                <td>
+                                    <a class="row-action-button"
+                                        href="{% url 'scanner' %}?codigo={{ item.codigo_identificacao|urlencode }}">
+                                        Detalhes
+                                    </a>
+                                </td>
 
-                                        <button class="quick-filter-button" type="submit" name="situacao" value=""
-                                            data-situation=""
-                                            aria-pressed="{% if not situacao_filtro %}true{% else %}false{% endif %}">
-                                            Todas
-                                        </button>
+                            </tr>
 
-                                        <button class="quick-filter-button" type="submit" name="situacao"
-                                            value="DISPONIVEL" data-situation="DISPONIVEL"
-                                            aria-pressed="{% if situacao_filtro == 'DISPONIVEL' %}true{% else %}false{% endif %}">
-                                            Disponíveis
-                                        </button>
+                            {% empty %}
 
-                                        <button class="quick-filter-button" type="submit" name="situacao"
-                                            value="EMPRESTADA" data-situation="EMPRESTADA"
-                                            aria-pressed="{% if situacao_filtro == 'EMPRESTADA' %}true{% else %}false{% endif %}">
-                                            Emprestadas
-                                        </button>
+                            <tr>
+                                <td class="empty-state" colspan="6">
+                                    Nenhum ativo encontrado.
+                                    Ajuste os filtros ou cadastre
+                                    ferramentas na Administração.
+                                </td>
+                            </tr>
 
-                                        <button class="quick-filter-button" type="submit" name="situacao"
-                                            value="MANUTENCAO" data-situation="MANUTENCAO"
-                                            aria-pressed="{% if situacao_filtro == 'MANUTENCAO' %}true{% else %}false{% endif %}">
-                                            Em manutenção
-                                        </button>
+                            {% endfor %}
 
-                                        <button class="quick-filter-button" type="submit" name="situacao"
-                                            value="BAIXADA" data-situation="BAIXADA"
-                                            aria-pressed="{% if situacao_filtro == 'BAIXADA' %}true{% else %}false{% endif %}">
-                                            Baixadas
-                                        </button>
+                        </tbody>
 
-                                    </div>
+                    </table>
 
-                                </div>
-
-                            </form>
+                </div>
 
 
-                            <p class="filter-feedback" data-filter-feedback aria-live="polite">
-                                Os filtros são aplicados ao inventário completo.
-                            </p>
+                <!-- PAGINAÇÃO -->
+                {% if pagina.paginator.num_pages > 1 %}
 
+                <nav class="pagination" aria-label="Paginação do inventário">
 
-                            <!-- TABELA DO INVENTÁRIO -->
-                            <div class="table-scroll">
+                    {% if pagina.has_previous %}
 
-                                <table>
+                    <a
+                        href="?q={{ busca|urlencode }}&amp;situacao={{ situacao_filtro|urlencode }}&amp;categoria={{ categoria_filtro|urlencode }}&amp;pagina={{ pagina.previous_page_number }}">
+                        Anterior
+                    </a>
 
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Ativo</th>
-                                            <th scope="col">Patrimônio</th>
-                                            <th scope="col">Localização</th>
-                                            <th scope="col">Responsável</th>
-                                            <th scope="col">Situação</th>
-                                            <th scope="col">Ações</th>
-                                        </tr>
-                                    </thead>
+                    {% endif %}
 
-                                    <tbody>
+                    <span>
+                        Página {{ pagina.number }}
+                        de {{ pagina.paginator.num_pages }}
+                    </span>
 
-                                        {% for item in ferramentas %}
+                    {% if pagina.has_next %}
 
-                                        <tr>
+                    <a
+                        href="?q={{ busca|urlencode }}&amp;situacao={{ situacao_filtro|urlencode }}&amp;categoria={{ categoria_filtro|urlencode }}&amp;pagina={{ pagina.next_page_number }}">
+                        Próxima
+                    </a>
 
-                                            <td>
-                                                <strong>{{ item.nome }}</strong>
-                                                <small>{{ item.codigo_identificacao }}</small>
-                                            </td>
+                    {% endif %}
 
-                                            <td>
-                                                {{ item.numero_patrimonio }}
-                                            </td>
+                </nav>
 
-                                            <td>
-                                                {{ item.localizacao }}
-                                            </td>
+                {% endif %}
 
-                                            <td>
-                                                {{ item.responsavel|default:"Almoxarifado" }}
-                                            </td>
-
-                                            <td>
-                                                <span class="status-badge status-{{ item.situacao|lower }}">
-                                                    {{ item.get_situacao_display }}
-                                                </span>
-                                            </td>
-
-                                            <td>
-                                                <a class="row-action-button"
-                                                    href="{% url 'scanner' %}?codigo={{ item.codigo_identificacao|urlencode }}">
-                                                    Detalhes
-                                                </a>
-                                            </td>
-
-                                        </tr>
-
-                                        {% empty %}
-
-                                        <tr>
-                                            <td class="empty-state" colspan="6">
-                                                Nenhum ativo encontrado.
-                                                Ajuste os filtros ou cadastre
-                                                ferramentas na Administração.
-                                            </td>
-                                        </tr>
-
-                                        {% endfor %}
-
-                                    </tbody>
-
-                                </table>
-
-                            </div>
-
-
-                            <!-- PAGINAÇÃO -->
-                            {% if pagina.paginator.num_pages > 1 %}
-
-                            <nav class="pagination" aria-label="Paginação do inventário">
-
-                                {% if pagina.has_previous %}
-
-                                <a
-                                    href="?q={{ busca|urlencode }}&amp;situacao={{ situacao_filtro|urlencode }}&amp;categoria={{ categoria_filtro|urlencode }}&amp;pagina={{ pagina.previous_page_number }}">
-                                    Anterior
-                                </a>
-
-                                {% endif %}
-
-                                <span>
-                                    Página {{ pagina.number }}
-                                    de {{ pagina.paginator.num_pages }}
-                                </span>
-
-                                {% if pagina.has_next %}
-
-                                <a
-                                    href="?q={{ busca|urlencode }}&amp;situacao={{ situacao_filtro|urlencode }}&amp;categoria={{ categoria_filtro|urlencode }}&amp;pagina={{ pagina.next_page_number }}">
-                                    Próxima
-                                </a>
-
-                                {% endif %}
-
-                            </nav>
-
-                            {% endif %}
-
-                        </article>
+            </article>
 
         </section>
 
