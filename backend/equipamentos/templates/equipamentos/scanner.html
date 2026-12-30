@@ -473,6 +473,7 @@
 
                         <input id="setor" name="setor" type="text" maxlength="100"
                             placeholder="Informe o setor de destino" autocomplete="off" required>
+                        <p id="retirada-feedback" class="reader-message" role="status" aria-live="polite" hidden></p>
 
                         <button class="button button-primary" id="confirmar-retirada" type="submit" {% if not
                             colaborador_identificado %}disabled{% endif %}>

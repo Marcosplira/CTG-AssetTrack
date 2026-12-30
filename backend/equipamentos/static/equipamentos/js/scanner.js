@@ -376,8 +376,20 @@
         // ====================================================
         // LEITOR DIRETO NO FORMULÁRIO DE RETIRADA
         // ====================================================
+
         const readerColaboradorEl = document.getElementById('reader-colaborador');
+        const retiradaFeedback = document.getElementById('retirada-feedback');
+        const setorInput = document.getElementById('setor');
         let scannerColaborador = null;
+
+        const showRetiradaFeedback = (msg) => {
+            if (retiradaFeedback) {
+                retiradaFeedback.textContent = msg;
+                retiradaFeedback.hidden = !msg;
+            }
+            showWorkflowMessage(msg);
+        };
+
         if (iniciarLeituraColaborador && readerColaboradorEl) {
             iniciarLeituraColaborador.addEventListener('click', async () => {
                 if (scannerColaborador) {
@@ -388,29 +400,49 @@
                     iniciarLeituraColaborador.textContent = '📷 Ler QR Code do colaborador';
                     return;
                 }
+
                 if (isScanning) {
                     await stopReading();
                 }
+
                 try {
                     await loadCameras();
                     readerColaboradorEl.hidden = false;
                     iniciarLeituraColaborador.textContent = '⏹ Fechar câmera';
+                    showRetiradaFeedback('');
+
                     scannerColaborador = new Html5Qrcode('reader-colaborador');
                     await scannerColaborador.start(
                         cameraSelect.value,
                         { fps: 10, qrbox: { width: 200, height: 200 } },
                         async (decodedText) => {
-                            const ok = await identificarColaborador(decodedText);
-                            if (ok) {
-                                await scannerColaborador.stop().catch(() => { });
-                                await scannerColaborador.clear().catch(() => { });
-                                scannerColaborador = null;
-                                readerColaboradorEl.hidden = true;
-                                iniciarLeituraColaborador.hidden = true;
-                                ferramentaIdentificada = true;
-                                etapaAtual = 'concluido';
-                                atualizarEtapasVisuais();
-                                if (confirmarRetirada) confirmarRetirada.disabled = false;
+                            try {
+                                const ok = await identificarColaborador(decodedText);
+                                if (ok) {
+                                    await scannerColaborador.stop().catch(() => { });
+                                    await scannerColaborador.clear().catch(() => { });
+                                    scannerColaborador = null;
+                                    readerColaboradorEl.hidden = true;
+                                    iniciarLeituraColaborador.hidden = true;
+
+                                    ferramentaIdentificada = true;
+                                    etapaAtual = 'concluido';
+                                    atualizarEtapasVisuais();
+
+                                    if (confirmarRetirada) {
+                                        confirmarRetirada.disabled = false;
+                                    }
+
+                                    showRetiradaFeedback('');
+
+                                    // Foca automaticamente no campo Setor de destino
+                                    if (setorInput) {
+                                        setorInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                        setorInput.focus();
+                                    }
+                                }
+                            } catch (err) {
+                                showRetiradaFeedback(err.message || 'QR Code do colaborador inválido.');
                             }
                         },
                         () => { }
@@ -418,17 +450,21 @@
                 } catch (err) {
                     readerColaboradorEl.hidden = true;
                     iniciarLeituraColaborador.textContent = '📷 Ler QR Code do colaborador';
-                    showWorkflowMessage(err.message || 'Não foi possível abrir a câmera.');
+                    showRetiradaFeedback(err.message || 'Não foi possível abrir a câmera.');
                 }
             });
         }
+
         // ====================================================
         // ESTADO INICIAL DA PÁGINA
         // ====================================================
+
         atualizarEtapasVisuais();
+
         if (!isSecureCameraContext()) {
             showReaderMessage('A câmera exige conexão segura (HTTPS). Use a busca manual abaixo.');
         }
+
         if (identificacaoConcluida) {
             etapaAtual = 'concluido';
             colaboradorIdentificado = true;
@@ -436,51 +472,63 @@
             atualizarEtapasVisuais();
             cameraToggle.disabled = true;
             cameraToggle.textContent = 'Identificação concluída';
+            if (confirmarRetirada) confirmarRetirada.disabled = false;
             showWorkflowMessage('✓ Identificação concluída. Informe o setor e confirme a retirada.');
         } else if (colaboradorIdentificado) {
             etapaAtual = 'ferramenta';
             atualizarEtapasVisuais();
-            showWorkflowMessage('✓ Colaborador identificado. Leia agora o QR Code da ferramenta.');
+            if (confirmarRetirada) confirmarRetirada.disabled = false;
+            showWorkflowMessage('✓ Colaborador identificado.');
         } else {
             showWorkflowMessage('');
         }
+
         // ====================================================
         // CONFIRMAR RETIRADA
         // ====================================================
+
         if (retiradaForm) {
-            retiradaForm.addEventListener('submit', (event) => {
-                if (!colaboradorIdentificado || !ferramentaIdentificada || !identificadorAtual) {
+            retiradaForm.addEventListener('submit', async (event) => {
+                if (!colaboradorIdentificado || !identificadorAtual) {
                     event.preventDefault();
-                    showWorkflowMessage('Identifique o colaborador e a ferramenta antes de confirmar.');
+                    showRetiradaFeedback('Leia o QR Code do colaborador antes de confirmar a retirada.');
                     return;
                 }
+
                 identificadorInput.value = identificadorAtual;
+
+                if (scannerColaborador) {
+                    await scannerColaborador.stop().catch(() => { });
+                    await scannerColaborador.clear().catch(() => { });
+                    scannerColaborador = null;
+                }
+
                 if (isScanning) {
-                    stopReading();
+                    await stopReading();
                 }
             });
         }
-    }
-    // ========================================================
-    // FILTROS DO INVENTÁRIO
-    // ========================================================
-    const filterForm = document.querySelector('[data-filter-form]');
-    if (filterForm) {
-        const searchInput = filterForm.querySelector('[data-filter-search]');
-        const categorySelect = filterForm.querySelector('[data-filter-category]');
-        let searchTimeout;
-        const submitFilters = () => {
-            window.clearTimeout(searchTimeout);
-            filterForm.requestSubmit();
-        };
-        if (searchInput) {
-            searchInput.addEventListener('input', () => {
+
+        // ========================================================
+        // FILTROS DO INVENTÁRIO
+        // ========================================================
+        const filterForm = document.querySelector('[data-filter-form]');
+        if (filterForm) {
+            const searchInput = filterForm.querySelector('[data-filter-search]');
+            const categorySelect = filterForm.querySelector('[data-filter-category]');
+            let searchTimeout;
+            const submitFilters = () => {
                 window.clearTimeout(searchTimeout);
-                searchTimeout = window.setTimeout(submitFilters, 350);
-            });
+                filterForm.requestSubmit();
+            };
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    window.clearTimeout(searchTimeout);
+                    searchTimeout = window.setTimeout(submitFilters, 350);
+                });
+            }
+            if (categorySelect) {
+                categorySelect.addEventListener('change', submitFilters);
+            }
         }
-        if (categorySelect) {
-            categorySelect.addEventListener('change', submitFilters);
-        }
-    }
-})();
+    }) ();
