@@ -402,7 +402,6 @@
                         Confira a escala na impressão.
                     </p>
 
-                    {% endif %}
                     {% if manutencao_aberta %}
                     <div class="maintenance-alert" role="status">
                         <strong>Manutenção em aberto</strong>
@@ -415,13 +414,10 @@
                     </div>
                     {% endif %}
 
-                    <!-- AÇÕES COM PERMISSÃO -->
                     {% if pode_movimentar %}
-
                     {% if ferramenta.situacao == 'DISPONIVEL' %}
                     <form method="post" action="{% url 'scanner' %}" class="movement-form" id="retirada-form">
                         {% csrf_token %}
-
                         <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
                         <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
                         <input type="hidden" name="acao" value="retirar">
@@ -434,7 +430,6 @@
                                 {% if colaborador_identificado %}{{ colaborador_identificado.nome }}{% else %}Aguardando
                                 leitura do QR Code{% endif %}
                             </strong>
-
                             {% if not colaborador_identificado %}
                             <button type="button" id="iniciar-leitura-colaborador" class="button button-light">
                                 📷 Ler QR Code do colaborador
@@ -454,12 +449,11 @@
                             placeholder="Informe o setor de destino" autocomplete="off" required>
 
                         <p id="retirada-feedback" class="reader-message" role="status" aria-live="polite" hidden></p>
+
                         <button class="button button-primary" id="confirmar-retirada" type="submit" {% if not
                             colaborador_identificado %}disabled{% endif %}>Confirmar retirada</button>
-
-                        <p class="helper-text">
-                            Confira o colaborador, a ferramenta e o setor antes de confirmar a movimentação.
-                        </p>
+                        <p class="helper-text">Confira o colaborador, a ferramenta e o setor antes de confirmar a
+                            movimentação.</p>
                     </form>
 
                     <details class="maintenance-action">
@@ -469,14 +463,10 @@
                             <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
                             <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
                             <input type="hidden" name="acao" value="manutencao">
-
                             <label for="descricao-defeito">Defeito ou motivo</label>
                             <textarea id="descricao-defeito" name="descricao_defeito" maxlength="500" rows="3"
                                 required></textarea>
-
-                            <button class="button button-maintenance" type="submit">
-                                Confirmar envio
-                            </button>
+                            <button class="button button-maintenance" type="submit">Confirmar envio</button>
                         </form>
                     </details>
 
@@ -486,10 +476,7 @@
                         <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
                         <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
                         <input type="hidden" name="acao" value="devolver">
-
-                        <button class="button button-return" type="submit">
-                            Registrar devolução
-                        </button>
+                        <button class="button button-return" type="submit">Registrar devolução</button>
                     </form>
 
                     {% elif ferramenta.situacao == 'MANUTENCAO' %}
@@ -499,27 +486,19 @@
                         <input type="hidden" name="ferramenta_id" value="{{ ferramenta.id }}">
                         <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
                         <input type="hidden" name="acao" value="liberar_manutencao">
-
                         <label for="observacao-conclusao">Serviço realizado (opcional)</label>
                         <textarea id="observacao-conclusao" name="observacao_conclusao" maxlength="500"
                             rows="2"></textarea>
-
-                        <button class="button button-return" type="submit">
-                            Concluir e liberar
-                        </button>
+                        <button class="button button-return" type="submit">Concluir e liberar</button>
                     </form>
                     {% else %}
-                    <p class="maintenance-warning">
-                        Não há registro aberto para esta manutenção. Verifique com a Administração.
-                    </p>
+                    <p class="maintenance-warning">Não há registro aberto para esta manutenção. Verifique com a
+                        Administração.</p>
                     {% endif %}
-
-
+                    {% endif %}
                     {% else %}
-                    <p class="helper-text">
-                        Sua conta possui acesso de consulta. As movimentações exigem permissão de alteração de
-                        ferramentas.
-                    </p>
+                    <p class="helper-text">Sua conta possui acesso de consulta. As movimentações exigem permissão de
+                        alteração de ferramentas.</p>
                     {% endif %}
 
                     <details class="maintenance-action">
