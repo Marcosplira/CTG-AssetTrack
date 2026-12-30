@@ -30,6 +30,7 @@
 
     if (reader && cameraSelect && cameraToggle && readerMessage) {
         let scanner = null;
+        let scannerColaborador = null;
         let cameras = [];
 
         let isScanning = false;
@@ -252,7 +253,6 @@
             window.location.assign(url);
             return true;
         };
-
         // ====================================================
         // PROCESSAR LEITURA
         // ====================================================
@@ -358,7 +358,7 @@
             }
         };
         // ====================================================
-        // EVENTOS DA CÂMERA
+        // EVENTOS DA CÂMERA PRINCIPAL
         // ====================================================
         cameraToggle.addEventListener('click', () => {
             if (isScanning) {
@@ -376,12 +376,9 @@
         // ====================================================
         // LEITOR DIRETO NO FORMULÁRIO DE RETIRADA
         // ====================================================
-
         const readerColaboradorEl = document.getElementById('reader-colaborador');
         const retiradaFeedback = document.getElementById('retirada-feedback');
         const setorInput = document.getElementById('setor');
-        let scannerColaborador = null;
-
         const showRetiradaFeedback = (msg) => {
             if (retiradaFeedback) {
                 retiradaFeedback.textContent = msg;
@@ -389,7 +386,6 @@
             }
             showWorkflowMessage(msg);
         };
-
         if (iniciarLeituraColaborador && readerColaboradorEl) {
             iniciarLeituraColaborador.addEventListener('click', async () => {
                 if (scannerColaborador) {
@@ -400,17 +396,14 @@
                     iniciarLeituraColaborador.textContent = '📷 Ler QR Code do colaborador';
                     return;
                 }
-
                 if (isScanning) {
                     await stopReading();
                 }
-
                 try {
                     await loadCameras();
                     readerColaboradorEl.hidden = false;
                     iniciarLeituraColaborador.textContent = '⏹ Fechar câmera';
                     showRetiradaFeedback('');
-
                     scannerColaborador = new Html5Qrcode('reader-colaborador');
                     await scannerColaborador.start(
                         cameraSelect.value,
@@ -424,18 +417,13 @@
                                     scannerColaborador = null;
                                     readerColaboradorEl.hidden = true;
                                     iniciarLeituraColaborador.hidden = true;
-
                                     ferramentaIdentificada = true;
                                     etapaAtual = 'concluido';
                                     atualizarEtapasVisuais();
-
                                     if (confirmarRetirada) {
                                         confirmarRetirada.disabled = false;
                                     }
-
                                     showRetiradaFeedback('');
-
-                                    // Foca automaticamente no campo Setor de destino
                                     if (setorInput) {
                                         setorInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                         setorInput.focus();
@@ -454,17 +442,13 @@
                 }
             });
         }
-
         // ====================================================
         // ESTADO INICIAL DA PÁGINA
         // ====================================================
-
         atualizarEtapasVisuais();
-
         if (!isSecureCameraContext()) {
             showReaderMessage('A câmera exige conexão segura (HTTPS). Use a busca manual abaixo.');
         }
-
         if (identificacaoConcluida) {
             etapaAtual = 'concluido';
             colaboradorIdentificado = true;
@@ -482,11 +466,9 @@
         } else {
             showWorkflowMessage('');
         }
-
         // ====================================================
         // CONFIRMAR RETIRADA
         // ====================================================
-
         if (retiradaForm) {
             retiradaForm.addEventListener('submit', async (event) => {
                 if (!colaboradorIdentificado || !identificadorAtual) {
@@ -494,41 +476,38 @@
                     showRetiradaFeedback('Leia o QR Code do colaborador antes de confirmar a retirada.');
                     return;
                 }
-
                 identificadorInput.value = identificadorAtual;
-
                 if (scannerColaborador) {
                     await scannerColaborador.stop().catch(() => { });
                     await scannerColaborador.clear().catch(() => { });
                     scannerColaborador = null;
                 }
-
                 if (isScanning) {
                     await stopReading();
                 }
             });
         }
-
-        // ========================================================
-        // FILTROS DO INVENTÁRIO
-        // ========================================================
-        const filterForm = document.querySelector('[data-filter-form]');
-        if (filterForm) {
-            const searchInput = filterForm.querySelector('[data-filter-search]');
-            const categorySelect = filterForm.querySelector('[data-filter-category]');
-            let searchTimeout;
-            const submitFilters = () => {
+    }
+    // ========================================================
+    // FILTROS DO INVENTÁRIO
+    // ========================================================
+    const filterForm = document.querySelector('[data-filter-form]');
+    if (filterForm) {
+        const searchInput = filterForm.querySelector('[data-filter-search]');
+        const categorySelect = filterForm.querySelector('[data-filter-category]');
+        let searchTimeout;
+        const submitFilters = () => {
+            window.clearTimeout(searchTimeout);
+            filterForm.requestSubmit();
+        };
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
                 window.clearTimeout(searchTimeout);
-                filterForm.requestSubmit();
-            };
-            if (searchInput) {
-                searchInput.addEventListener('input', () => {
-                    window.clearTimeout(searchTimeout);
-                    searchTimeout = window.setTimeout(submitFilters, 350);
-                });
-            }
-            if (categorySelect) {
-                categorySelect.addEventListener('change', submitFilters);
-            }
+                searchTimeout = window.setTimeout(submitFilters, 350);
+            });
         }
-    }) ();
+        if (categorySelect) {
+            categorySelect.addEventListener('change', submitFilters);
+        }
+    }
+})();
