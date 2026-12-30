@@ -469,7 +469,6 @@
                             colaborador_identificado %}disabled{% endif %}>
                             Confirmar retirada
                         </button>
-
                         <p class="helper-text">
                             Confira o colaborador, a ferramenta e o setor antes de confirmar a movimentação.
                         </p>
@@ -608,7 +607,7 @@
                             <option value="">Todas</option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
                             {% endfor %}
