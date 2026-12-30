@@ -15,16 +15,12 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=7">
-
     <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
 
     <!-- Bibliotecas e JavaScript -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-
     <script src="{% static 'equipamentos/js/scanner.js' %}?v=5" defer></script>
-
     <script src="{% static 'equipamentos/js/impressao.js' %}?v=1" defer></script>
-
     <script src="{% static 'equipamentos/js/portal.js' %}?v=1" defer></script>
 </head>
 
@@ -46,29 +42,13 @@
 
         <!-- NAVEGAÇÃO -->
         <nav class="topbar-actions" aria-label="Navegação principal">
-            <a href="{% url 'inicio' %}">
-                Início
-            </a>
 
-            <a href="#inventario">
-                Inventário
-            </a>
-
-            <a href="#movimentacoes">
-                Movimentações
-            </a>
-
-            <a href="#manutencoes">
-                Manutenções
-            </a>
-
-            <a href="{% url 'etiquetas_lote' %}">
-                Etiquetas
-            </a>
-
-            <a href="{% url 'documentacao' %}">
-                Documentação
-            </a>
+            <a href="{% url 'inicio' %}">Início</a>
+            <a href="#inventario">Inventário</a>
+            <a href="#movimentacoes">Movimentações</a>
+            <a href="#manutencoes">Manutenções</a>
+            <a href="{% url 'etiquetas_lote' %}">Etiquetas</a>
+            <a href="{% url 'documentacao' %}">Documentação</a>
 
             {% if request.user.is_staff %}
             <a class="admin-link" href="{% url 'admin:index' %}">
@@ -76,6 +56,7 @@
                 <span aria-hidden="true">↗</span>
             </a>
             {% endif %}
+
         </nav>
 
         <!-- SESSÃO DO USUÁRIO -->
@@ -85,22 +66,17 @@
                 <strong>
                     {{ request.user.get_full_name|default:request.user.get_username }}
                 </strong>
-
                 <small>Conta autenticada</small>
             </div>
 
             <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
-
-                <button type="submit">
-                    Sair
-                </button>
+                <button type="submit">Sair</button>
             </form>
 
         </div>
 
     </header>
-
 
     <!-- CONTEÚDO PRINCIPAL -->
     <main class="page-shell">
@@ -109,13 +85,9 @@
         <section class="welcome">
 
             <div>
-                <p class="eyebrow">
-                    ALMOXARIFADO · CTG BRASIL
-                </p>
+                <p class="eyebrow">ALMOXARIFADO · CTG BRASIL</p>
 
-                <h1>
-                    Gestão de ativos
-                </h1>
+                <h1>Gestão de ativos</h1>
 
                 <p class="welcome-copy">
                     Consulte equipamentos, registre movimentações
@@ -146,24 +118,18 @@
 
         </section>
 
-
         <!-- MENSAGENS DO DJANGO -->
         {% if messages %}
-
         <div class="message-list" aria-live="polite">
 
             {% for message in messages %}
-
             <div class="alert {{ message.tags }}" role="status">
                 {{ message }}
             </div>
-
             {% endfor %}
 
         </div>
-
         {% endif %}
-
 
         <!-- INDICADORES -->
         <section class="metric-grid" aria-label="Resumo do inventário">
@@ -171,96 +137,52 @@
             <article class="metric-card">
 
                 <div class="metric-heading">
-                    <span class="metric-label">
-                        Total de ferramentas
-                    </span>
-
-                    <span class="metric-icon" aria-hidden="true">
-                        ▦
-                    </span>
+                    <span class="metric-label">Total de ferramentas</span>
+                    <span class="metric-icon" aria-hidden="true">▦</span>
                 </div>
 
-                <strong class="metric-value">
-                    {{ total_ferramentas }}
-                </strong>
-
-                <span class="metric-footnote">
-                    Itens cadastrados
-                </span>
+                <strong class="metric-value">{{ total_ferramentas }}</strong>
+                <span class="metric-footnote">Itens cadastrados</span>
 
             </article>
-
 
             <article class="metric-card metric-available">
 
                 <div class="metric-heading">
-                    <span class="metric-label">
-                        Disponíveis
-                    </span>
-
-                    <span class="metric-icon" aria-hidden="true">
-                        ✓
-                    </span>
+                    <span class="metric-label">Disponíveis</span>
+                    <span class="metric-icon" aria-hidden="true">✓</span>
                 </div>
 
-                <strong class="metric-value">
-                    {{ disponiveis }}
-                </strong>
-
-                <span class="metric-footnote">
-                    Prontas para retirada
-                </span>
+                <strong class="metric-value">{{ disponiveis }}</strong>
+                <span class="metric-footnote">Prontas para retirada</span>
 
             </article>
-
 
             <article class="metric-card metric-loaned">
 
                 <div class="metric-heading">
-                    <span class="metric-label">
-                        Emprestadas
-                    </span>
-
-                    <span class="metric-icon" aria-hidden="true">
-                        ↗
-                    </span>
+                    <span class="metric-label">Emprestadas</span>
+                    <span class="metric-icon" aria-hidden="true">↗</span>
                 </div>
 
-                <strong class="metric-value">
-                    {{ emprestadas }}
-                </strong>
-
-                <span class="metric-footnote">
-                    Em uso nos setores
-                </span>
+                <strong class="metric-value">{{ emprestadas }}</strong>
+                <span class="metric-footnote">Em uso nos setores</span>
 
             </article>
-
 
             <article class="metric-card metric-maintenance">
 
                 <div class="metric-heading">
-                    <span class="metric-label">
-                        Em manutenção
-                    </span>
-
-                    <span class="metric-icon" aria-hidden="true">
-                        ⚒
-                    </span>
+                    <span class="metric-label">Em manutenção</span>
+                    <span class="metric-icon" aria-hidden="true">⚒</span>
                 </div>
 
-                <strong class="metric-value">
-                    {{ em_manutencao }}
-                </strong>
-
-                <span class="metric-footnote">
-                    {{ baixadas }} baixadas
-                </span>
+                <strong class="metric-value">{{ em_manutencao }}</strong>
+                <span class="metric-footnote">{{ baixadas }} baixadas</span>
 
             </article>
 
         </section>
-
 
         <!-- ÁREA DE TRABALHO -->
         <section class="workspace-grid">
@@ -271,13 +193,8 @@
                 <div class="panel-heading">
 
                     <div>
-                        <p class="eyebrow">
-                            IDENTIFICAÇÃO RÁPIDA
-                        </p>
-
-                        <h2>
-                            Localizar ferramenta
-                        </h2>
+                        <p class="eyebrow">IDENTIFICAÇÃO RÁPIDA</p>
+                        <h2>Localizar ferramenta</h2>
                     </div>
 
                 </div>
@@ -288,16 +205,12 @@
                 <!-- CONTROLES DA CÂMERA -->
                 <div class="reader-controls">
 
-                    <label for="camera-select">
-                        Selecionar câmera
-                    </label>
+                    <label for="camera-select">Selecionar câmera</label>
 
                     <div class="reader-actions">
 
                         <select id="camera-select" aria-label="Selecionar câmera" disabled>
-                            <option value="">
-                                Clique em iniciar leitura
-                            </option>
+                            <option value="">Clique em iniciar leitura</option>
                         </select>
 
                         <button id="camera-toggle" class="button button-primary" type="button">
@@ -310,13 +223,12 @@
 
                 </div>
 
+                <!-- PROCESSO DE IDENTIFICAÇÃO -->
                 <div id="qr-workflow" data-api-colaborador="{% url 'api_colaborador_qr' %}"
                     data-scanner-url="{% url 'scanner' %}"
                     data-identificacao-concluida="{{ identificacao_qr_concluida|yesno:'true,false' }}">
 
-                    <p class="eyebrow">
-                        PROCESSO DE IDENTIFICAÇÃO
-                    </p>
+                    <p class="eyebrow">PROCESSO DE IDENTIFICAÇÃO</p>
 
                     <!-- ETAPA 1: COLABORADOR -->
                     <div class="qr-workflow-step" id="qr-step-colaborador">
@@ -324,6 +236,7 @@
                         <span class="qr-step-number">1</span>
 
                         <div>
+
                             <strong>Identificar colaborador</strong>
 
                             <p id="qr-colaborador-status" aria-live="polite">
@@ -339,7 +252,7 @@
                                 {{ colaborador_identificado.nome }}
                                 {% endif %}
                             </strong>
-                            {% endif %}
+
                         </div>
 
                     </div>
@@ -350,6 +263,7 @@
                         <span class="qr-step-number">2</span>
 
                         <div>
+
                             <strong>Identificar ferramenta</strong>
 
                             <p id="qr-ferramenta-status" aria-live="polite">
@@ -361,24 +275,25 @@
                                 Aguardando a identificação do colaborador.
                                 {% endif %}
                             </p>
+
                             <strong id="qr-ferramenta-nome" class="qr-identified-name" hidden>
-                                {% if identificacao_qr_concluida %}
+                                {% if identificacao_qr_concluida and ferramenta %}
                                 {{ ferramenta.nome }} — {{ ferramenta.codigo_identificacao }}
                                 {% endif %}
                             </strong>
-                            {% endif %}
+
                         </div>
 
                     </div>
 
                     <p id="qr-workflow-message" class="reader-message" role="status" aria-live="polite"></p>
+
                 </div>
+
                 <!-- BUSCA MANUAL -->
                 <form method="get" action="{% url 'scanner' %}" class="lookup-form" role="search">
 
-                    <label for="codigo">
-                        Ou digite o código manualmente
-                    </label>
+                    <label for="codigo">Ou digite o código manualmente</label>
 
                     <div class="input-action">
 
@@ -393,8 +308,6 @@
 
                 </form>
 
-
-
                 <!-- FERRAMENTA SELECIONADA -->
                 {% if ferramenta %}
 
@@ -408,18 +321,13 @@
                     <div class="asset-title">
 
                         <div>
-                            <span class="eyebrow">
-                                ATIVO SELECIONADO
-                            </span>
+                            <span class="eyebrow">ATIVO SELECIONADO</span>
 
-                            <h3>
-                                {{ ferramenta.nome }}
-                            </h3>
+                            <h3>{{ ferramenta.nome }}</h3>
 
                             <p>
                                 {{ ferramenta.codigo_identificacao }}
-                                · Patrimônio
-                                {{ ferramenta.numero_patrimonio }}
+                                · Patrimônio {{ ferramenta.numero_patrimonio }}
                             </p>
                         </div>
 
@@ -459,9 +367,7 @@
 
                         <div>
                             <dt>Responsável</dt>
-                            <dd>
-                                {{ ferramenta.responsavel|default:"Almoxarifado" }}
-                            </dd>
+                            <dd>{{ ferramenta.responsavel|default:"Almoxarifado" }}</dd>
                         </div>
 
                     </dl>
@@ -476,23 +382,12 @@
 
                         <div class="asset-label-copy">
 
-                            <strong>
-                                CTG AssetTrack
-                            </strong>
+                            <strong>CTG AssetTrack</strong>
 
-                            <h4>
-                                {{ ferramenta.nome }}
-                            </h4>
+                            <h4>{{ ferramenta.nome }}</h4>
 
-                            <p>
-                                Código:
-                                {{ ferramenta.codigo_identificacao }}
-                            </p>
-
-                            <p>
-                                Patrimônio:
-                                {{ ferramenta.numero_patrimonio }}
-                            </p>
+                            <p>Código: {{ ferramenta.codigo_identificacao }}</p>
+                            <p>Patrimônio: {{ ferramenta.numero_patrimonio }}</p>
 
                         </div>
 
@@ -514,13 +409,9 @@
 
                     <div class="maintenance-alert" role="status">
 
-                        <strong>
-                            Manutenção em aberto
-                        </strong>
+                        <strong>Manutenção em aberto</strong>
 
-                        <span>
-                            {{ manutencao_aberta.descricao_defeito }}
-                        </span>
+                        <span>{{ manutencao_aberta.descricao_defeito }}</span>
 
                         <small>
                             Registrada em
@@ -556,6 +447,7 @@
                             value="{% if colaborador_identificado %}{{ colaborador_identificado.identificador_qr }}{% endif %}">
 
                         <div class="identified-person">
+
                             <span class="eyebrow">COLABORADOR IDENTIFICADO</span>
 
                             <strong id="retirada-colaborador-nome">
@@ -565,9 +457,11 @@
                                 Aguardando leitura do QR Code
                                 {% endif %}
                             </strong>
+
                         </div>
 
                         <div class="identified-tool">
+
                             <span class="eyebrow">FERRAMENTA SELECIONADA</span>
 
                             <strong>{{ ferramenta.nome }}</strong>
@@ -575,6 +469,7 @@
                             <small>
                                 Código: {{ ferramenta.codigo_identificacao }}
                             </small>
+
                         </div>
 
                         <label for="setor">Setor de destino</label>
@@ -606,9 +501,7 @@
                             <input type="hidden" name="codigo" value="{{ ferramenta.codigo_identificacao }}">
                             <input type="hidden" name="acao" value="manutencao">
 
-                            <label for="descricao-defeito">
-                                Defeito ou motivo
-                            </label>
+                            <label for="descricao-defeito">Defeito ou motivo</label>
 
                             <textarea id="descricao-defeito" name="descricao_defeito" maxlength="500" rows="3"
                                 required></textarea>
@@ -686,11 +579,10 @@
                     {% endif %}
 
                 </div>
-                <!-- FECHAMENTO DO ASSET-DETAIL -->
 
+                {% endif %}
 
             </article>
-            <!-- FECHAMENTO DO SCANNER-PANEL -->
 
             <!-- INVENTÁRIO -->
             <article class="panel inventory-panel" id="inventario">
@@ -698,13 +590,8 @@
                 <div class="panel-heading inventory-heading">
 
                     <div>
-                        <p class="eyebrow">
-                            VISÃO GERAL
-                        </p>
-
-                        <h2>
-                            Inventário
-                        </h2>
+                        <p class="eyebrow">VISÃO GERAL</p>
+                        <h2>Inventário</h2>
                     </div>
 
                     <span class="result-count">
@@ -714,29 +601,26 @@
 
                 </div>
 
-                <!-- AQUI CONTINUA O SEU FORMULÁRIO DE FILTROS DO INVENTÁRIO -->
-
-
                 <!-- FILTROS DO INVENTÁRIO -->
                 <form method="get" action="{% url 'scanner' %}" class="filter-form" id="inventory-filter"
                     data-filter-form role="search">
 
                     <label class="search-field" for="filtro-busca">
+
                         <span>Buscar</span>
 
                         <input id="filtro-busca" name="q" type="search" value="{{ busca }}"
                             placeholder="Código, nome, patrimônio..." data-filter-search>
+
                     </label>
 
-
                     <label for="filtro-categoria">
+
                         <span>Categoria</span>
 
                         <select id="filtro-categoria" name="categoria" data-filter-category>
 
-                            <option value="">
-                                Todas
-                            </option>
+                            <option value="">Todas</option>
 
                             {% for categoria in categorias %}
                             <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
@@ -745,8 +629,8 @@
                             {% endfor %}
 
                         </select>
-                    </label>
 
+                    </label>
 
                     <!-- LIMPAR FILTROS -->
                     {% if busca or situacao_filtro or categoria_filtro %}
@@ -757,13 +641,10 @@
 
                     {% endif %}
 
-
                     <!-- FILTROS POR SITUAÇÃO -->
                     <div class="quick-filters">
 
-                        <span class="quick-filter-label">
-                            Situação
-                        </span>
+                        <span class="quick-filter-label">Situação</span>
 
                         <div class="quick-filter-buttons" data-situation-filters role="group"
                             aria-label="Filtrar inventário por situação">
@@ -803,11 +684,9 @@
 
                 </form>
 
-
                 <p class="filter-feedback" data-filter-feedback aria-live="polite">
                     Os filtros são aplicados ao inventário completo.
                 </p>
-
 
                 <!-- TABELA DO INVENTÁRIO -->
                 <div class="table-scroll">
@@ -836,17 +715,9 @@
                                     <small>{{ item.codigo_identificacao }}</small>
                                 </td>
 
-                                <td>
-                                    {{ item.numero_patrimonio }}
-                                </td>
-
-                                <td>
-                                    {{ item.localizacao }}
-                                </td>
-
-                                <td>
-                                    {{ item.responsavel|default:"Almoxarifado" }}
-                                </td>
+                                <td>{{ item.numero_patrimonio }}</td>
+                                <td>{{ item.localizacao }}</td>
+                                <td>{{ item.responsavel|default:"Almoxarifado" }}</td>
 
                                 <td>
                                     <span class="status-badge status-{{ item.situacao|lower }}">
@@ -880,7 +751,6 @@
                     </table>
 
                 </div>
-
 
                 <!-- PAGINAÇÃO -->
                 {% if pagina.paginator.num_pages > 1 %}
@@ -918,24 +788,17 @@
 
         </section>
 
-
         <!-- HISTÓRICO DE MOVIMENTAÇÕES -->
         <section class="panel history-panel" id="movimentacoes">
 
             <div class="panel-heading">
 
                 <div>
-                    <p class="eyebrow">
-                        RASTREABILIDADE
-                    </p>
-
-                    <h2>
-                        Movimentações recentes
-                    </h2>
+                    <p class="eyebrow">RASTREABILIDADE</p>
+                    <h2>Movimentações recentes</h2>
                 </div>
 
             </div>
-
 
             <div class="table-scroll">
 
@@ -960,26 +823,13 @@
                         <tr>
 
                             <td>
-                                <strong>
-                                    {{ movimentacao.ferramenta.nome }}
-                                </strong>
-
-                                <small>
-                                    {{ movimentacao.ferramenta.codigo_identificacao }}
-                                </small>
+                                <strong>{{ movimentacao.ferramenta.nome }}</strong>
+                                <small>{{ movimentacao.ferramenta.codigo_identificacao }}</small>
                             </td>
 
-                            <td>
-                                {{ movimentacao.colaborador }}
-                            </td>
-
-                            <td>
-                                {{ movimentacao.setor_destino }}
-                            </td>
-
-                            <td>
-                                {{ movimentacao.data_retirada|date:"d/m/Y H:i" }}
-                            </td>
+                            <td>{{ movimentacao.colaborador }}</td>
+                            <td>{{ movimentacao.setor_destino }}</td>
+                            <td>{{ movimentacao.data_retirada|date:"d/m/Y H:i" }}</td>
 
                             <td>
 
@@ -1006,9 +856,7 @@
                                 }}
 
                                 {% else %}
-
                                 —
-
                                 {% endif %}
 
                             </td>
@@ -1023,9 +871,7 @@
 
                                 {% else %}
 
-                                <span class="muted">
-                                    Registro legado
-                                </span>
+                                <span class="muted">Registro legado</span>
 
                                 {% endif %}
 
@@ -1051,24 +897,17 @@
 
         </section>
 
-
         <!-- HISTÓRICO DE MANUTENÇÕES -->
         <section class="panel history-panel" id="manutencoes">
 
             <div class="panel-heading">
 
                 <div>
-                    <p class="eyebrow">
-                        CONDIÇÃO DOS ATIVOS
-                    </p>
-
-                    <h2>
-                        Histórico de manutenção · últimos 30 dias
-                    </h2>
+                    <p class="eyebrow">CONDIÇÃO DOS ATIVOS</p>
+                    <h2>Histórico de manutenção · últimos 30 dias</h2>
                 </div>
 
             </div>
-
 
             <div class="table-scroll">
 
@@ -1092,22 +931,12 @@
                         <tr>
 
                             <td>
-                                <strong>
-                                    {{ manutencao.ferramenta.nome }}
-                                </strong>
-
-                                <small>
-                                    {{ manutencao.ferramenta.codigo_identificacao }}
-                                </small>
+                                <strong>{{ manutencao.ferramenta.nome }}</strong>
+                                <small>{{ manutencao.ferramenta.codigo_identificacao }}</small>
                             </td>
 
-                            <td>
-                                {{ manutencao.descricao_defeito }}
-                            </td>
-
-                            <td>
-                                {{ manutencao.registrada_em|date:"d/m/Y H:i" }}
-                            </td>
+                            <td>{{ manutencao.descricao_defeito }}</td>
+                            <td>{{ manutencao.registrada_em|date:"d/m/Y H:i" }}</td>
 
                             <td>
 
@@ -1119,9 +948,7 @@
 
                                 {% else %}
 
-                                <span class="muted">
-                                    Registro legado
-                                </span>
+                                <span class="muted">Registro legado</span>
 
                                 {% endif %}
 
@@ -1150,9 +977,7 @@
                                 {{ manutencao.liberada_por.get_full_name|default:manutencao.liberada_por.get_username }}
 
                                 {% else %}
-
                                 —
-
                                 {% endif %}
 
                             </td>
