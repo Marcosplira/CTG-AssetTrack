@@ -410,9 +410,7 @@
                         <small>
                             Registrada em {{ manutencao_aberta.registrada_em|date:"d/m/Y H:i" }}
                             {% if manutencao_aberta.registrada_por %}
-                            por {{
-                            manutencao_aberta.registrada_por.get_full_name|default:manutencao_aberta.registrada_por.get_username
-                            }}
+                            por {{ manutencao_aberta.registrada_por.username }}
                             {% endif %}
                         </small>
                     </div>
@@ -462,7 +460,6 @@
 
                         <input id="setor" name="setor" type="text" maxlength="100"
                             placeholder="Informe o setor de destino" autocomplete="off" required>
-
                         <p id="retirada-feedback" class="reader-message" role="status" aria-live="polite" hidden></p>
 
                         <button class="button button-primary" id="confirmar-retirada" type="submit" {% if not
@@ -607,7 +604,7 @@
                             <option value="">Todas</option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
                             {% endfor %}
@@ -921,12 +918,9 @@
 
                             <td>{{ manutencao.descricao_defeito }}</td>
                             <td>{{ manutencao.registrada_em|date:"d/m/Y H:i" }}</td>
-
                             <td>
                                 {% if manutencao.registrada_por %}
-                                {{
-                                manutencao.registrada_por.get_full_name|default:manutencao.registrada_por.get_username
-                                }}
+                                {{ manutencao.registrada_por.username }}
                                 {% else %}
                                 <span class="muted">Registro legado</span>
                                 {% endif %}
