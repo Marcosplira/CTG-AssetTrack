@@ -457,7 +457,7 @@
                             </strong>
 
                             {% if not colaborador_identificado %}
-                            <button type="button" class="button button-light" id="iniciar-leitura-colaborador">
+                            <button type="button" id="iniciar-leitura-colaborador" class="button button-light">
                                 📷 Ler QR Code do colaborador
                             </button>
                             {% endif %}
@@ -624,7 +624,7 @@
                             <option value="">Todas</option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
                             {% endfor %}
