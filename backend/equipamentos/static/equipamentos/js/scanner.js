@@ -1,8 +1,4 @@
 (() => {
-    // ========================================================
-    // ELEMENTOS DO LEITOR
-    // ========================================================
-
     const reader = document.getElementById('reader');
     const cameraSelect = document.getElementById('camera-select');
     const cameraToggle = document.getElementById('camera-toggle');
@@ -23,10 +19,6 @@
     const retiradaColaboradorNome = document.getElementById('retirada-colaborador-nome');
     const confirmarRetirada = document.getElementById('confirmar-retirada');
     const iniciarLeituraColaborador = document.getElementById('iniciar-leitura-colaborador');
-
-    // ========================================================
-    // LEITOR E IDENTIFICAÇÃO POR QR CODE
-    // ========================================================
 
     if (reader && cameraSelect && cameraToggle && readerMessage) {
         let scanner = null;
@@ -55,10 +47,6 @@
         let ultimoQRCode = '';
         let ultimoQRCodeTime = 0;
 
-        // ====================================================
-        // ATUALIZAR VISUAL DAS ETAPAS (1 E 2)
-        // ====================================================
-
         const atualizarEtapasVisuais = () => {
             if (!stepColaborador || !stepFerramenta) return;
 
@@ -85,10 +73,6 @@
             }
         };
 
-        // ====================================================
-        // MENSAGENS
-        // ====================================================
-
         const showReaderMessage = (message) => {
             readerMessage.textContent = message;
             readerMessage.hidden = !message;
@@ -100,18 +84,10 @@
             workflowMessage.hidden = !message;
         };
 
-        // ====================================================
-        // SEGURANÇA DA CÂMERA
-        // ====================================================
-
         const isSecureCameraContext = () => (
             window.isSecureContext ||
             ['localhost', '127.0.0.1', '::1'].includes(window.location.hostname)
         );
-
-        // ====================================================
-        // CARREGAR CÂMERAS
-        // ====================================================
 
         const loadCameras = async () => {
             if (typeof Html5Qrcode === 'undefined') {
@@ -144,10 +120,6 @@
 
             cameraSelect.disabled = false;
         };
-
-        // ====================================================
-        // IDENTIFICAR COLABORADOR
-        // ====================================================
 
         const identificarColaborador = async (decodedText) => {
             const match = decodedText.match(/^COLABORADOR:([0-9a-f-]{36})$/i);
@@ -210,10 +182,6 @@
             return true;
         };
 
-        // ====================================================
-        // IDENTIFICAR FERRAMENTA
-        // ====================================================
-
         const identificarFerramenta = (decodedText) => {
             const match = decodedText.match(/\bID:\s*([^|]+)/i);
 
@@ -253,20 +221,21 @@
             window.location.assign(url);
             return true;
         };
-        // ====================================================
-        // PROCESSAR LEITURA
-        // ====================================================
+
         const handleScanSuccess = async (decodedText) => {
             if (processingQRCode || !isScanning || etapaAtual === 'concluido') {
                 return;
             }
+
             const agora = Date.now();
             if (decodedText === ultimoQRCode && agora - ultimoQRCodeTime < 2000) {
                 return;
             }
+
             ultimoQRCode = decodedText;
             ultimoQRCodeTime = agora;
             processingQRCode = true;
+
             try {
                 if (etapaAtual === 'colaborador') {
                     await identificarColaborador(decodedText);
@@ -283,11 +252,10 @@
                 processingQRCode = false;
             }
         };
-        // ====================================================
-        // PARAR LEITURA
-        // ====================================================
+
         const stopReading = async () => {
             if (!scanner || !isScanning) return;
+
             cameraOperationInProgress = true;
             cameraToggle.disabled = true;
             try {
@@ -307,9 +275,6 @@
                 cameraToggle.disabled = false;
             }
         };
-        // ====================================================
-        // INICIAR LEITURA
-        // ====================================================
         const startReading = async () => {
             if (cameraOperationInProgress || isScanning) return;
             if (etapaAtual === 'concluido') {
@@ -357,9 +322,6 @@
                 cameraToggle.disabled = false;
             }
         };
-        // ====================================================
-        // EVENTOS DA CÂMERA PRINCIPAL
-        // ====================================================
         cameraToggle.addEventListener('click', () => {
             if (isScanning) {
                 stopReading();
@@ -373,9 +335,6 @@
             await stopReading();
             await startReading();
         });
-        // ====================================================
-        // LEITOR DIRETO NO FORMULÁRIO DE RETIRADA
-        // ====================================================
         const readerColaboradorEl = document.getElementById('reader-colaborador');
         const retiradaFeedback = document.getElementById('retirada-feedback');
         const setorInput = document.getElementById('setor');
@@ -442,9 +401,6 @@
                 }
             });
         }
-        // ====================================================
-        // ESTADO INICIAL DA PÁGINA
-        // ====================================================
         atualizarEtapasVisuais();
         if (!isSecureCameraContext()) {
             showReaderMessage('A câmera exige conexão segura (HTTPS). Use a busca manual abaixo.');
@@ -466,9 +422,6 @@
         } else {
             showWorkflowMessage('');
         }
-        // ====================================================
-        // CONFIRMAR RETIRADA
-        // ====================================================
         if (retiradaForm) {
             retiradaForm.addEventListener('submit', async (event) => {
                 if (!colaboradorIdentificado || !identificadorAtual) {
@@ -488,9 +441,6 @@
             });
         }
     }
-    // ========================================================
-    // FILTROS DO INVENTÁRIO
-    // ========================================================
     const filterForm = document.querySelector('[data-filter-form]');
     if (filterForm) {
         const searchInput = filterForm.querySelector('[data-filter-search]');

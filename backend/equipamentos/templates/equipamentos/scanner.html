@@ -14,12 +14,12 @@
     <title>CTG AssetTrack | Gestão de ativos</title>
 
     <!-- CSS -->
-    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=14">
+    <link rel="stylesheet" href="{% static 'equipamentos/css/scanner.css' %}?v=16">
     <link rel="stylesheet" href="{% static 'equipamentos/css/assistente.css' %}?v=5">
 
     <!-- Bibliotecas e JavaScript -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
-    <script src="{% static 'equipamentos/js/scanner.js' %}?v=14" defer></script>
+    <script src="{% static 'equipamentos/js/scanner.js' %}?v=16" defer></script>
     <script src="{% static 'equipamentos/js/impressao.js' %}?v=1" defer></script>
     <script src="{% static 'equipamentos/js/portal.js' %}?v=1" defer></script>
 </head>
@@ -403,7 +403,6 @@
                     </p>
 
                     {% endif %}
-
                     {% if manutencao_aberta %}
                     <div class="maintenance-alert" role="status">
                         <strong>Manutenção em aberto</strong>
@@ -609,7 +608,7 @@
                             <option value="">Todas</option>
 
                             {% for categoria in categorias %}
-                            <option value="{{ categoria }}" {% if categoria == categoria_filtro %}selected{% endif %}>
+                            <option value="{{ categoria }}" {% if categoria==categoria_filtro %}selected{% endif %}>
                                 {{ categoria }}
                             </option>
                             {% endfor %}
@@ -925,48 +924,32 @@
                             <td>{{ manutencao.registrada_em|date:"d/m/Y H:i" }}</td>
 
                             <td>
-
                                 {% if manutencao.registrada_por %}
-
                                 {{
                                 manutencao.registrada_por.get_full_name|default:manutencao.registrada_por.get_username
                                 }}
-
                                 {% else %}
-
                                 <span class="muted">Registro legado</span>
-
                                 {% endif %}
-
                             </td>
 
                             <td>
-
                                 {% if manutencao.concluida_em %}
-
                                 {{ manutencao.concluida_em|date:"d/m/Y H:i" }}
-
                                 {% else %}
-
-                                <span class="status-badge status-manutencao">
-                                    Em aberto
-                                </span>
-
+                                <span class="status-badge status-manutencao">Em aberto</span>
                                 {% endif %}
-
                             </td>
 
                             <td>
-
                                 {% if manutencao.liberada_por %}
-
                                 {{ manutencao.liberada_por.get_full_name|default:manutencao.liberada_por.get_username }}
-
                                 {% else %}
                                 —
                                 {% endif %}
-
                             </td>
+
+
 
                         </tr>
 
